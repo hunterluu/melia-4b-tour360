@@ -419,7 +419,7 @@ function applyCfg(c){if(!c)return;if(c.hso&&typeof c.hso=='object')HSO=JSON.pars
  if(Array.isArray(c.scenes))c.scenes.forEach((x,i)=>{if(scenes[i]&&x&&Array.isArray(x.pp)&&typeof x.rot_deg=='number'){scenes[i].pp=x.pp;scenes[i].rot=x.rot_deg*Math.PI/180}if(scenes[i]&&x&&Array.isArray(x.view)&&x.view.every(n=>typeof n=='number'))scenes[i].view=x.view});
  if(c.info&&typeof c.info=='object')Object.keys(c.info).forEach(k=>{if(typeof c.info[k]=='string')INFO[k]=c.info[k]});paintInfo();if(c.pins&&typeof c.pins=='object')Object.keys(c.pins).forEach(k=>{(PINS[k]||[]).forEach((o,j)=>{const v=(c.pins[k]||[])[j];if(v){['name','desc','link'].forEach(f=>{if(typeof v[f]=='string')o[f]=v[f]})}})});
  const sc=scenes[cur];if(sc.pp)sph.rotation.y=sc.rot;drawMap();buildPins()}
-(async()=>{try{if(!window.claude||!claude.use){const r=await fetch('cfg.json');if(r.ok)applyCfg(await r.json());return}DB=await claude.use('db');if(!DB)return;const sn=await DB.doc('cfg/tour').get();if(sn.exists)applyCfg(sn.data())}catch(_){}})();
+(async()=>{try{if(!window.claude||!claude.use){const r=await fetch('cfg.json?v='+Date.now(),{cache:'no-store'});if(r.ok)applyCfg(await r.json());return}DB=await claude.use('db');if(!DB)return;const sn=await DB.doc('cfg/tour').get();if(sn.exists)applyCfg(sn.data())}catch(_){}})();
 $('viewset').onclick=()=>{const s=scenes[cur];s.view=[+yaw.toFixed(4),+pitch.toFixed(4),Math.round(fov)];hint('Đã đặt góc nhìn đầu cho điểm này. Bấm Lưu cho khách xem để áp dụng.')};
 $('cfgsave').onclick=async()=>{if(!DB){hint('Chưa lưu được: trang chưa kết nối kho dữ liệu.');return}
  const pins={};Object.keys(PINS).forEach(k=>pins[k]=PINS[k].map(o=>({name:o.name,desc:o.desc,link:o.link})));
