@@ -1,0 +1,5 @@
+Tour 360 Melia Penthouse 4B - ban web doc lap
+1. Tai ca thu muc nay len host (cung cap thu muc, giu nguyen ten file).
+2. Mo index.html qua dia chi web (https://...). Mo truc tiep file tren may (file://) se khong tai duoc anh va khoi 3D.
+3. Can host phuc vu file .glb (hau het host deu duoc). Thu vien three.js va font tai tu CDN (jsdelivr, Google Fonts).
+4. Cau hinh goc nhin / vi tri diem: file cfg.json (neu co) dat canh index.html.
