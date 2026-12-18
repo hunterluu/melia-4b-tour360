@@ -137,7 +137,7 @@ z.onpointermove=e=>{if(!dr)return;mv+=Math.abs(e.movementX)+Math.abs(e.movementY
 addEventListener('pointerup',()=>{setTimeout(()=>dr=null,0)});
 z.onclick=e=>{if(e.target.id=='zmx'||e.target==z){z.classList.remove('on','big');zi.style.width='';return}if(e.target!=zi)return;
 if(z.classList.contains('big')){if(mv>6){mv=0;return}z.classList.remove('big');zi.style.width='';return}
-const r=zi.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,w=Math.min(zi.naturalWidth,r.width*2.2);
+const r=zi.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,w=Math.max(Math.min(zi.naturalWidth,r.width*2.2),r.width*1.6);
 z.classList.add('big');zi.style.width=w+'px';const r2=zi.getBoundingClientRect();
 z.scrollLeft=r2.left+z.scrollLeft+fx*r2.width-innerWidth/2;z.scrollTop=r2.top+z.scrollTop+fy*r2.height-innerHeight/2}}
 addEventListener('keydown',e=>{if(e.key=='Escape'){$('zm').classList.remove('on','big');$('zm').querySelector('img').style.width=''}});
