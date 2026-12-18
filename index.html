@@ -137,14 +137,15 @@ let b0=null;const ap=()=>{zi.style.transform=`translate(${X}px,${Y}px) scale(${S
 const cl=(soft)=>{const w=b0.width*S,h=b0.height*S;const fx=(lo,hi,v)=>soft?v:Math.min(hi,Math.max(lo,v));
 if(w<=innerWidth)X=(innerWidth-w)/2-b0.left;else X=fx(innerWidth-w-b0.left-20,-b0.left+20,X);
 if(h<=innerHeight)Y=(innerHeight-h)/2-b0.top;else Y=fx(innerHeight-h-b0.top-20,-b0.top+20,Y)};
-const zoomAt=(px,py,ns,anim)=>{ns=Math.max(1,Math.min(Math.max(2,zi.naturalWidth*1.25/b0.width),ns));const k=ns/S;X=px-b0.left-(px-b0.left-X)*k;Y=py-b0.top-(py-b0.top-Y)*k;S=ns;cl();zi.style.transition=anim?'transform .3s cubic-bezier(.2,.8,.2,1)':'none';ap()};
+const rb=()=>{if(S==1){zi.style.transform='none';b0=zi.getBoundingClientRect();X=Y=0}};
+const zoomAt=(px,py,ns,anim)=>{rb();ns=Math.max(1,Math.min(Math.max(2,zi.naturalWidth*1.25/b0.width),ns));const k=ns/S;X=px-b0.left-(px-b0.left-X)*k;Y=py-b0.top-(py-b0.top-Y)*k;S=ns;cl();zi.style.transition=anim?'transform .3s cubic-bezier(.2,.8,.2,1)':'none';ap()};
 z.open=()=>{S=1;X=0;Y=0;zi.style.transition='none';zi.style.transform='none';requestAnimationFrame(()=>{b0=zi.getBoundingClientRect()})};
-z.addEventListener('wheel',e=>{if(!b0)return;e.preventDefault();zoomAt(e.clientX,e.clientY,S*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)))},{passive:false});
-z.onpointerdown=e=>{if(e.target!=zi)return;e.preventDefault();cancelAnimationFrame(raf);try{zi.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY,performance.now()];vx=vy=0;
+z.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,S*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0025)))},{passive:false});
+z.onpointerdown=e=>{if(e.target!=zi)return;rb();e.preventDefault();cancelAnimationFrame(raf);try{zi.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,[e.clientX,e.clientY]);last=[e.clientX,e.clientY,performance.now()];vx=vy=0;
 if(P.size==2){const[a,c]=[...P.values()];pin={d:Math.hypot(a[0]-c[0],a[1]-c[1]),s:S,m:[(a[0]+c[0])/2,(a[1]+c[1])/2]}}};
 z.onpointermove=e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);zi.style.transition='none';
 if(P.size==2&&pin){const[a,c]=[...P.values()],m=[(a[0]+c[0])/2,(a[1]+c[1])/2];X+=m[0]-pin.m[0];Y+=m[1]-pin.m[1];pin.m=m;zoomAt(m[0],m[1],pin.s*Math.hypot(a[0]-c[0],a[1]-c[1])/pin.d);return}
-if(S>1){X+=e.clientX-o[0];Y+=e.clientY-o[1];cl(true);ap();const t=performance.now(),dt=Math.max(8,t-last[2]);vx=(e.clientX-last[0])/dt*16;vy=(e.clientY-last[1])/dt*16;last=[e.clientX,e.clientY,t]}};
+if(S>1){X+=e.clientX-o[0];Y+=e.clientY-o[1];if(!b0)rb();cl(true);ap();const t=performance.now(),dt=Math.max(8,t-last[2]);vx=(e.clientX-last[0])/dt*16;vy=(e.clientY-last[1])/dt*16;last=[e.clientX,e.clientY,t]}};
 const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);if(P.size<2)pin=null;if(P.size)return;
 const go=()=>{vx*=.92;vy*=.92;X+=vx;Y+=vy;cl();ap();if(Math.abs(vx)+Math.abs(vy)>.5)raf=requestAnimationFrame(go)};
 if(S>1&&performance.now()-last[2]<80)go();else{zi.style.transition='transform .3s cubic-bezier(.2,.8,.2,1)';cl();ap()}};
