@@ -39,7 +39,7 @@ h2{font-size:clamp(32px,4.5vw,48px);font-weight:300;letter-spacing:-.01em;margin
 #pv{position:fixed;inset:0;background:#000;display:none;z-index:9}#pv.on{display:block}#pv canvas{width:100%;height:100%;display:block;cursor:grab}
 #pvx{position:absolute;top:16px;right:16px;min-height:44px;background:#ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff40;color:#fff;border-radius:22px;padding:0 18px;cursor:pointer;font:500 15px Jost,sans-serif}
 #pvt{position:absolute;left:20px;right:20px;bottom:20px;font-size:26px;color:#fff;text-shadow:0 2px 8px #000}#pvt small{display:block;font-size:14px;opacity:.85}
-#zm{position:fixed;inset:0;background:#0b1d22f2;display:none;z-index:20;overflow:auto;cursor:zoom-in}#zm.on{display:grid;place-items:center}#zm img{max-width:92vw;max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:16px;background:#fbf9f5;padding:16px;box-shadow:0 30px 80px #0008}#zm.big{cursor:zoom-out;place-items:start}#zm.big img{max-width:none;max-height:none;width:180vw}#zmx{position:fixed;top:16px;right:16px;z-index:21;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid #ffffff40;background:#ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:500 15px Jost,sans-serif;cursor:pointer}
+#zm{position:fixed;inset:0;background:#0b1d22f2;display:none;z-index:20;overflow:auto;cursor:zoom-in}#zm.on{display:grid;place-items:center}#zm img{max-width:92vw;max-height:88vh;width:auto;height:auto;object-fit:contain;border-radius:16px;background:#fbf9f5;padding:16px;box-shadow:0 30px 80px #0008}#zm.big{cursor:zoom-out;place-items:start}#zm.big img{max-width:none;max-height:none;margin:40px}#zm.big{cursor:grab}#zmx{position:fixed;top:16px;right:16px;z-index:21;min-height:44px;padding:0 20px;border-radius:22px;border:1px solid #ffffff40;background:#ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;font:500 15px Jost,sans-serif;cursor:pointer}
 footer{color:var(--mu);font-size:14px}
 @media(prefers-reduced-motion:reduce){.cam{transition:none}}
 
@@ -131,7 +131,16 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){pi=+b.dataset.i;p
 $('ul').onclick=e=>{const b=e.target.closest('button');if(b){pu=b.dataset.u;paint()}};
 $('flt').onclick=e=>{const b=e.target.closest('button');if(b){fb=+b.dataset.b;paint()}};
 $('res').onclick=e=>{const z=e.target.closest('[data-z]');if(z){$('zm').querySelector('img').src=z.dataset.z;$('zm').classList.add('on')}};
-$('pimg').onclick=()=>{$('zm').querySelector('img').src=$('pimg').src;$('zm').classList.add('on')};$('zm').onclick=e=>{if(e.target.id=='zmx'||e.target.id=='zm'){$('zm').classList.remove('on','big');return}$('zm').classList.toggle('big')};addEventListener('keydown',e=>{if(e.key=='Escape')$('zm').classList.remove('on','big')});
+$('pimg').onclick=()=>{$('zm').querySelector('img').src=$('pimg').src;$('zm').classList.add('on')};{const z=$('zm'),zi=z.querySelector('img');let dr=null,mv=0;
+z.onpointerdown=e=>{if(z.classList.contains('big')&&e.target==zi){dr=[e.clientX,e.clientY,z.scrollLeft,z.scrollTop];mv=0;e.preventDefault()}};
+z.onpointermove=e=>{if(!dr)return;mv+=Math.abs(e.movementX)+Math.abs(e.movementY);z.scrollLeft=dr[2]-(e.clientX-dr[0]);z.scrollTop=dr[3]-(e.clientY-dr[1])};
+addEventListener('pointerup',()=>{setTimeout(()=>dr=null,0)});
+z.onclick=e=>{if(e.target.id=='zmx'||e.target==z){z.classList.remove('on','big');zi.style.width='';return}if(e.target!=zi)return;
+if(z.classList.contains('big')){if(mv>6){mv=0;return}z.classList.remove('big');zi.style.width='';return}
+const r=zi.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fy=(e.clientY-r.top)/r.height,w=Math.min(zi.naturalWidth,r.width*2.2);
+z.classList.add('big');zi.style.width=w+'px';const r2=zi.getBoundingClientRect();
+z.scrollLeft=r2.left+z.scrollLeft+fx*r2.width-innerWidth/2;z.scrollTop=r2.top+z.scrollTop+fy*r2.height-innerHeight/2}}
+addEventListener('keydown',e=>{if(e.key=='Escape'){$('zm').classList.remove('on','big');$('zm').querySelector('img').style.width=''}});
 let R,S,K,mesh,yaw=0,pit=0,fov=75,run=false;
 function pv(c){if(!R){R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));$('pv').prepend(R.domElement);S=new THREE.Scene();K=new THREE.PerspectiveCamera(75,1,.1,100);
 const g=new THREE.SphereGeometry(50,64,32);g.scale(-1,1,1);mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial());S.add(mesh);
