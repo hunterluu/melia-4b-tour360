@@ -1,429 +1,109 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tour 360 đo kích thước</title>
-<meta name="claude:search" content="Tour 360 độ penthouse hạng sang có thước đo: màn chào, chuyển phòng mượt, đo khoảng cách trên sàn và chiều cao đồ vật, danh sách số đo, mở file 3D và camera xuất từ 3ds Max. Giao diện tối giản chìm vào ảnh, kiểu website bất động sản cao cấp.">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Manrope:wght@300;400;500&display=swap" rel="stylesheet">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Melia Seychelles project tour</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Trang giới thiệu dự án căn hộ nghỉ dưỡng bên vịnh: mười điểm nhìn 360 độ, ảnh drone toàn cảnh, mặt bằng từng loại căn và số căn theo loại. Người xem bấm vào điểm nhìn để xoay ảnh 360, chọn tab để xem bản vẽ. Nền trắng cát và xanh nước biển, ảnh lớn ở đầu trang. Còn gọi là virtual tour, project showcase.">
 <style>
-:root{--ink:#f6f2ea;--mute:rgba(246,242,234,.62);--hair:rgba(246,242,234,.22);--glass:rgba(12,11,10,.38);--gold:#d9c29a;--serif:"Cormorant Garamond",Georgia,serif;--sans:Manrope,system-ui,sans-serif;--ease:cubic-bezier(.22,.61,.36,1)}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#0b0a09;color:var(--ink);font:300 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .45s var(--ease),transform .9s var(--ease)}
-canvas.fade{opacity:0;transform:scale(1.04)}
-body.measuring canvas{cursor:crosshair}
-.ui{transition:opacity .6s var(--ease),transform .6s var(--ease)}
-body.idle .ui{opacity:0;pointer-events:none}
-.vig{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%,transparent 62%,rgba(0,0,0,.55))}
-#brand{position:fixed;top:28px;left:32px}
-#brand .w{font:400 13px/1 var(--sans);letter-spacing:.32em;text-transform:uppercase}
-#brand .s{font:300 12px var(--sans);color:var(--mute);margin-top:6px;letter-spacing:.08em}
-#roomtag{position:fixed;left:32px;bottom:34px}
-#roomtag .n{font:300 15px var(--sans);color:var(--mute);letter-spacing:.12em}
-#roomtag h1{font:300 clamp(34px,5vw,56px)/1 var(--serif);margin:6px 0 0;letter-spacing:.01em}
-#roomtag hr{width:56px;border:0;border-top:1px solid var(--gold);margin:14px 0 0}
-#dock{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:2px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--hair)}
-button{font:400 13px var(--sans);color:var(--ink);background:transparent;border:0;cursor:pointer;min-height:44px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;letter-spacing:.04em;transition:background .3s var(--ease),color .3s}
-button:hover{background:rgba(246,242,234,.1)}
-button.on{background:var(--ink);color:#141210}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
-svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.3}
-#dock .l{display:inline-block;white-space:nowrap;max-width:0;opacity:0;overflow:hidden;vertical-align:middle;transition:max-width .4s,opacity .3s}#dock button:hover .l,#dock button.on .l{max-width:140px;opacity:1}#dock button{white-space:nowrap}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:360px;padding:88px 32px 32px;background:rgba(12,11,10,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-left:1px solid var(--hair);transform:translateX(102%);transition:transform .6s var(--ease);overflow:auto;display:grid;align-content:start;gap:22px}
-.drawer.open{transform:none}
-.drawer h2{font:300 34px/1 var(--serif);margin:0}
-.drawer h3{font:400 11px var(--sans);letter-spacing:.28em;text-transform:uppercase;color:var(--mute);margin:0 0 10px}
-.seg{display:flex;border:1px solid var(--hair);border-radius:999px;padding:3px}
-.seg button{flex:1;justify-content:center;min-height:38px;padding:0 8px;white-space:nowrap}
-.x{position:absolute;top:24px;right:20px}
-input,select{font:300 16px var(--sans);color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--hair);min-height:40px;padding:0 2px;width:100%;border-radius:0}
-select option{color:#111}
-.f{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
-.f label{font-size:12px;color:var(--mute);letter-spacing:.06em;display:grid;gap:4px}
-.ghost{border:1px solid var(--hair);justify-content:center}
-#list{list-style:none;margin:0;padding:0}
-#list li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline;padding:12px 0;border-top:1px solid var(--hair)}
-#list .v{font:300 26px/1 var(--serif)}
-#list small{display:block;color:var(--mute);font-size:12px}
-#list button{min-height:30px;padding:0 8px;color:var(--mute)}
-#rooms{position:fixed;left:50%;bottom:96px;width:max-content;max-width:calc(100% - 28px);display:flex;gap:10px;padding:10px;border-radius:24px;background:var(--glass);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border:1px solid var(--hair);overflow-x:auto;scroll-snap-type:x mandatory;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .5s var(--ease),transform .5s var(--ease)}
-#rooms.open{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-#rooms button{flex:none;display:grid;gap:6px;padding:4px;border-radius:16px;scroll-snap-align:center;text-align:left;background:none}
-#rooms img{width:168px;height:96px;object-fit:cover;display:block;border-radius:12px;opacity:.7;transition:opacity .3s,outline-color .3s;outline:1px solid transparent;outline-offset:3px}
-#rooms button:hover img,#rooms button.on img{opacity:1}
-#rooms button.on img{outline-color:var(--gold)}#rooms button.on{background:rgba(246,242,234,.12);color:var(--gold)}
-#rooms span{font:300 17px var(--serif);padding:0 4px 2px}
-#shot{position:fixed;inset:0;display:none;place-items:center;background:rgba(8,7,6,.82);backdrop-filter:blur(10px);z-index:9}#shot.open{display:grid}#shot figure{margin:0;display:grid;gap:14px;justify-items:center;max-width:min(92vw,1200px)}#shot img{max-width:100%;max-height:72vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}#shot p{margin:0;color:var(--mute);font-size:13px;text-align:center}
-#map.off{display:none!important}
-#pins{position:fixed;inset:0;pointer-events:none}.pin{position:absolute;transform:translate(-14px,-50%);pointer-events:auto;height:28px;min-width:28px;padding:0;border-radius:99px;border:1px solid rgba(217,194,154,.85);background:rgba(18,14,10,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#f3ead9;font:500 12px Manrope,sans-serif;letter-spacing:.04em;cursor:pointer;display:flex;align-items:center;gap:0;overflow:hidden;white-space:nowrap;transition:padding .35s,gap .35s,background .35s}.pin::before{content:'';flex:none;width:8px;height:8px;margin:0 9px;border-radius:50%;background:#f3ead9;box-shadow:0 0 0 3px rgba(217,194,154,.35),0 0 14px rgba(243,234,217,.9);animation:pp 2.4s ease-in-out infinite}.pin span{max-width:0;opacity:0;transition:max-width .4s,opacity .3s}.pin:hover{padding-right:14px;background:rgba(18,14,10,.6)}.pin:hover span{max-width:200px;opacity:1}@keyframes pp{50%{box-shadow:0 0 0 6px rgba(217,194,154,.12),0 0 18px rgba(243,234,217,1)}}#prod{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);width:min(380px,92vw);padding:18px 20px;border-radius:18px;background:rgba(22,18,14,.78);backdrop-filter:blur(18px);border:1px solid rgba(217,194,154,.25);color:#efe6d6;font:13px/1.5 Manrope,sans-serif;display:none;z-index:30}#prod.on{display:block}#prod h3{font:500 24px 'Cormorant Garamond',serif;margin:0 0 2px;color:#f3ead9}#prod .sub{opacity:.7;font-size:12px}#prod .sw{display:flex;gap:8px;margin:14px 0 6px}#prod .sw button{padding:0;border:1.5px solid transparent;border-radius:10px;overflow:hidden;background:none;cursor:pointer;width:76px}#prod .sw button.on{border-color:#d9c29a}#prod .sw img{display:block;width:76px;height:46px;object-fit:cover}#prod .sw span{display:block;font-size:10px;line-height:1.25;padding:4px 2px 2px;color:#d8cfbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#prod .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}#prod a{color:#16120e;background:#d9c29a;padding:7px 14px;border-radius:99px;text-decoration:none;font-weight:600;font-size:12px}#prod .x{position:absolute;right:12px;top:8px;background:none;border:0;color:#d9c29a;font-size:20px;cursor:pointer}
-#hs{position:fixed;inset:0;pointer-events:none}.hp{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:72px;height:72px;border-radius:50%;padding:0;display:grid;place-items:center;background:none}
-.hp b{width:16px;height:16px;border-radius:50%;background:#f6f2ea;box-shadow:0 0 0 5px rgba(246,242,234,.28),0 0 18px rgba(217,194,154,.9);transition:transform .3s var(--ease),background .3s}
-.hp i,.hp em{position:absolute;inset:18px;border-radius:50%;border:1.5px solid rgba(246,242,234,.9);animation:rp 2.4s cubic-bezier(.2,.6,.3,1) infinite}
-.hp em{animation-delay:1.2s}
-@keyframes rp{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.9);opacity:0}}
-.hp span{position:absolute;top:60px;white-space:nowrap;font:300 18px/1 var(--serif);color:#f6f2ea;letter-spacing:.02em;text-shadow:0 1px 10px rgba(0,0,0,.8);padding:5px 12px;border-radius:999px;background:rgba(12,11,10,.35);backdrop-filter:blur(8px);opacity:0;transition:opacity .3s}
-.hp span{display:none}
-.hp:hover b,.hp:focus-visible b{transform:scale(1.35);background:var(--gold)}
-#lab{position:fixed;pointer-events:none;transform:translate(-50%,-150%);display:none;padding:6px 14px;border-radius:999px;background:rgba(12,11,10,.6);backdrop-filter:blur(10px);border:1px solid var(--hair);font:300 22px/1.1 var(--serif);white-space:nowrap}
-#hint{position:fixed;left:50%;top:30px;transform:translateX(-50%);padding:10px 18px;border-radius:999px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--hair);font-size:13px;letter-spacing:.03em;opacity:0;transition:opacity .4s;pointer-events:none}
-#map{position:fixed;right:32px;top:28px;width:400px;height:308px;padding:10px;display:none;border-radius:18px;overflow:hidden;background:rgba(12,11,10,.78);backdrop-filter:blur(14px);border:1px solid var(--hair)}
-#map svg{width:100%;height:100%}
-#intro{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center,rgba(11,10,9,.35),rgba(11,10,9,.86));transition:opacity 1.1s var(--ease)}
-#intro.gone{opacity:0;pointer-events:none}
-#intro .w{font:400 12px var(--sans);letter-spacing:.42em;text-transform:uppercase;color:var(--mute)}
-#intro h1{font:300 clamp(48px,9vw,112px)/.95 var(--serif);margin:18px 0 10px}
-#intro h1 i{color:var(--gold)}
-#intro p{color:var(--mute);margin:0 0 34px;letter-spacing:.06em}
-#intro button{border:1px solid var(--hair);padding:0 34px;min-height:52px;letter-spacing:.24em;text-transform:uppercase;font-size:12px}
-#intro .ld{margin-top:22px;font-size:12px;color:var(--mute);letter-spacing:.1em;height:1em}
-#tools label.up{cursor:pointer}
-@media(max-width:760px){#brand{left:20px;top:20px}#roomtag{left:20px;bottom:100px}#dock{bottom:20px}#dock .l{display:none}.drawer{width:100%;padding:76px 22px 24px}#map{display:none!important}#rooms{bottom:86px}#rooms img{width:132px;height:76px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#061c20);--ink:light-dark(#0a2e33,#e8f2f1);--mu:light-dark(#3f5a5a,#b5cfcd);--sea:#0f8f8a;--sea2:light-dark(#e3f3f1,#0b2b30);--card:light-dark(#fff,#0b2a2f);--line:light-dark(#d9e6e4,#164046)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%}a{color:inherit}
+h1,h2,h3{font-weight:400;line-height:1.05}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+header{min-height:52vh;display:flex;align-items:flex-end;color:#fff;background:linear-gradient(#06222e99,#06222e00 30%,#06222e00 45%,#06222ef2),linear-gradient(90deg,#06222eb3,#06222e00 70%),url(du-an/v01.jpg) center 55%/cover}
+header .in{width:100%}h1{font-size:clamp(40px,7vw,52px)}header p{max-width:560px;font-size:18px;font-weight:500;margin-top:12px}header{text-shadow:0 1px 3px #0009}h1{font-weight:300;letter-spacing:-.01em}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:500}
+.lang{background:#ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff40;text-shadow:none;color:#fff;min-height:44px;padding:0 16px;border-radius:22px;cursor:pointer;font:500 15px Jost,sans-serif}
+.lang:focus-visible,button:focus-visible{outline:2px solid var(--sea);outline-offset:2px}
+h2{font-size:clamp(32px,4.5vw,48px);font-weight:300;letter-spacing:-.01em;margin-bottom:8px}.sub{color:var(--mu);margin-bottom:28px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.cam{background:var(--card);border:0;border-radius:24px;box-shadow:0 1px 2px #0a2e330d,0 8px 24px #0a2e330f;overflow:hidden;cursor:pointer;transition:transform .25s,box-shadow .25s;text-align:left;font:inherit;color:inherit;padding:0}
+.cam:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0a2e3322}
+.cam .im{aspect-ratio:2/1;background:var(--sea2) center/cover;display:flex;align-items:flex-end;padding:12px}
+.cam .n{background:#ffffffcc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#0a2e33;font-weight:500;font-size:13px;border-radius:20px;padding:3px 10px}
+.cam .tx{padding:16px 18px 20px}.cam h3{font-size:19px;font-weight:400;margin-bottom:10px}.go{display:inline-flex;align-items:center;gap:8px}.go svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5}
+.tag{font-size:14px;font-weight:600;color:var(--sea)}.cam.soon{cursor:default}.cam.soon:hover{transform:none;box-shadow:none}.cam.soon .tag{color:var(--mu)}
+.cam.soon .im{background-color:#fff;background-size:180%;background-position:55% 45%}
+.alt{background:var(--sea2)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.tabs button{flex:none;min-height:44px;background:var(--card);border:0;box-shadow:0 1px 2px #0a2e3314;color:var(--ink);padding:0 18px;border-radius:22px;cursor:pointer;font:400 15px Jost,sans-serif}
+.tabs button.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+.plan{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 10px 30px #0a2e3314}.plan img{width:100%;display:block;cursor:zoom-in}
+.mx{display:grid;gap:10px;max-width:820px}.row{display:grid;grid-template-columns:3.2em 1fr 3em;align-items:center;gap:12px}
+.row b{font-weight:500;font-size:18px}.bar{height:30px;background:var(--line);border-radius:15px;overflow:hidden}.bar i{display:flex;align-items:center;height:100%;background:var(--sea);color:#fff;font-size:13px;font-style:normal;padding-left:10px;white-space:nowrap}
+.row .c{font-size:20px;font-weight:500;text-align:right}
+.kpi{display:flex;gap:40px;flex-wrap:wrap;margin-bottom:28px}.kpi div{font-size:56px;font-weight:200;line-height:1}.kpi small{display:block;font-size:14px;color:var(--mu);margin-top:6px}
+.note{font-size:14px;color:var(--mu);margin-top:18px;max-width:640px}
+#pv{position:fixed;inset:0;background:#000;display:none;z-index:9}#pv.on{display:block}#pv canvas{width:100%;height:100%;display:block;cursor:grab}
+#pvx{position:absolute;top:16px;right:16px;min-height:44px;background:#ffffff1f;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff40;color:#fff;border-radius:22px;padding:0 18px;cursor:pointer;font:500 15px Jost,sans-serif}
+#pvt{position:absolute;left:20px;right:20px;bottom:20px;font-size:26px;color:#fff;text-shadow:0 2px 8px #000}#pvt small{display:block;font-size:14px;opacity:.85}
+#zm{position:fixed;inset:0;background:#000e;display:none;z-index:9;overflow:auto;cursor:zoom-out}#zm.on{display:block}#zm img{width:200%;max-width:none}
+footer{color:var(--mu);font-size:14px}
+@media(prefers-reduced-motion:reduce){.cam{transition:none}}
 
-#cap{position:fixed;left:50%;top:9vh;transform:translateX(-50%);text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s;z-index:8;text-shadow:0 2px 24px rgba(0,0,0,.55)}#cap.on{opacity:1}
-#cap h2{font:300 clamp(34px,4.4vw,64px)/1.05 'Cormorant Garamond',serif;color:#f6f2ea;margin:0}#cap p{font:400 13px Manrope,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#d9c29a;margin:14px 0 0}
-#cap i{display:block;width:48px;height:1px;background:#d9c29a;margin:16px auto 0}
-#autobar{position:fixed;left:0;bottom:0;height:2px;background:#d9c29a;width:0;z-index:9;transition:width .3s linear}
-#info{position:fixed;left:32px;top:50%;transform:translate(-30px,-50%);opacity:0;pointer-events:none;width:min(360px,90vw);padding:30px 30px 26px;border-radius:22px;background:rgba(14,12,10,.62);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(217,194,154,.22);color:#efe6d6;font:13px/1.5 Manrope,sans-serif;transition:opacity .5s,transform .6s;z-index:12}
-#info.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}#info h3{font:400 34px/1.05 'Cormorant Garamond',serif;margin:0;color:#f6f2ea}#info .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#d9c29a;margin:0 0 6px}
-#info dl{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:20px 0;padding:18px 0;border-top:1px solid rgba(217,194,154,.2);border-bottom:1px solid rgba(217,194,154,.2)}#info dt{color:rgba(239,230,214,.6)}#info dd{margin:0;text-align:right;color:#f6f2ea}
-#info .d{color:rgba(239,230,214,.78);margin:0 0 18px}#info .cta{display:flex;flex-wrap:wrap;gap:8px}#info .cta a{flex:1 1 auto;text-align:center;padding:10px 14px;border-radius:99px;border:1px solid rgba(217,194,154,.5);color:#efe6d6;text-decoration:none;font-weight:500;font-size:12px}#info .cta a.main{background:#d9c29a;color:#16120e;border-color:#d9c29a;flex-basis:100%}
-#info .x{position:absolute;right:14px;top:10px;background:none;border:0;color:#d9c29a;font-size:22px;cursor:pointer}#info .adm{display:none;margin-top:14px;gap:6px}#info.edit .adm{display:grid}#info .adm input{padding:7px 10px;border-radius:8px;border:1px solid rgba(217,194,154,.4);background:rgba(0,0,0,.3);color:#efe6d6;font:12px Manrope,sans-serif}
-#info.edit [data-e]{outline:1px dashed rgba(217,194,154,.45);outline-offset:3px}
-@media(max-width:760px){#info{left:50%;top:auto;bottom:96px;transform:translate(-50%,20px)}#info.on{transform:translate(-50%,0)}}
-#lead{display:none;margin-top:14px;gap:8px}#lead.on{display:grid}#lead input,#lead textarea{padding:9px 12px;border-radius:10px;border:1px solid rgba(217,194,154,.35);background:rgba(0,0,0,.28);color:#efe6d6;font:13px Manrope,sans-serif;resize:none}#lead .row2{display:flex;gap:8px}#lead .row2 a{flex:1;text-align:center;padding:10px;border-radius:99px;background:#d9c29a;color:#16120e;text-decoration:none;font-weight:600;font-size:12px;cursor:pointer}#lead .row2 a.alt{background:none;color:#efe6d6;border:1px solid rgba(217,194,154,.5)}
-#b-music.on svg{animation:mp 1.6s ease-in-out infinite}@keyframes mp{50%{opacity:.45}}
-#info{max-height:calc(100vh - 220px);overflow:auto;top:calc(50% - 10px)}</style></head><body>
-<canvas id="c"></canvas><div class="vig"></div>
-<header id="brand" class="ui"><div class="w">Melia Seychelles</div><div class="s">The Residences · Penthouse 4B</div></header>
-<div id="roomtag" class="ui"><div class="n" id="idx">01 — 05</div><h1 id="room">Phòng khách</h1><hr></div>
-<div id="map" class="ui"><svg id="msvg"></svg></div>
-<nav id="rooms" class="ui"></nav>
-<div id="pins"></div><div id="prod"><button class="x" id="prodx" aria-label="Đóng">×</button><h3 id="pn"></h3><div class="sub" id="pd"></div><div class="sw" id="psw"></div><div class="row"><span class="sub" id="pv"></span><a id="pl" target="_blank" rel="noopener">Xem sản phẩm</a></div><input id="plin" hidden placeholder="https://link sản phẩm" style="width:100%;margin-top:10px;padding:7px 10px;border-radius:8px;border:1px solid rgba(217,194,154,.4);background:rgba(0,0,0,.3);color:#efe6d6;font:12px Manrope,sans-serif"><div id="padm" hidden style="font-size:11px;opacity:.6;margin-top:6px">Bấm vào tên hoặc dòng mô tả để sửa. Sửa xong bấm "Lưu cho khách xem".</div></div>
-<div id="cap"><h2 id="capt"></h2><i></i><p id="caps"></p></div><div id="autobar"></div>
-<div id="info"><button class="x" id="infox" aria-label="Đóng">×</button><p class="k" data-e="kicker">Melia Seychelles · The Residences</p><h3 data-e="title">Penthouse 4B</h3>
-<dl><dt>Diện tích</dt><dd data-e="area">—</dd><dt>Phòng ngủ</dt><dd data-e="beds">—</dd><dt>Phòng tắm</dt><dd data-e="baths">—</dd><dt>Trần cao</dt><dd data-e="ceil">2,82 m</dd><dt>Tầm nhìn</dt><dd data-e="view">Biển và vịnh</dd><dt>Giá</dt><dd data-e="price">Liên hệ</dd></dl>
-<p class="d" data-e="desc">Căn penthouse với không gian sinh hoạt liền mạch, vách kính cong toàn chiều cao mở ra ban công và biển.</p>
-<div class="cta"><a class="main" id="c-book" target="_blank" rel="noopener">Đặt lịch xem nhà</a><a class="main" id="c-lead" style="cursor:pointer">Để lại thông tin</a><a id="c-call">Gọi</a><a id="c-zalo" target="_blank" rel="noopener">Zalo</a><a id="c-wa" target="_blank" rel="noopener">WhatsApp</a></div>
-<div id="lead"><input id="l-name" placeholder="Họ tên"><input id="l-phone" placeholder="Số điện thoại"><textarea id="l-msg" rows="2" placeholder="Thời gian muốn xem nhà, câu hỏi..."></textarea><div class="row2"><a id="l-zalo" target="_blank" rel="noopener">Gửi qua Zalo</a><a id="l-wa" class="alt" target="_blank" rel="noopener">WhatsApp</a><a id="l-mail" class="alt">Email</a></div></div><div class="adm"><input id="i-book" placeholder="Link đặt lịch (https://...) hoặc email"><input id="i-phone" placeholder="Số điện thoại, ví dụ +84901234567"><div style="font-size:11px;opacity:.6">Bấm vào các dòng có viền chấm để sửa. Xong bấm "Lưu cho khách xem" trong Thước đo.</div></div></div>
-<div id="dock" class="ui">
- <button id="b-play"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span class="l">Tự tham quan</span></button>
- <button id="b-info"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span class="l">Căn hộ</span></button>
- <button id="b-gyro" hidden><svg class="i" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9c-1 2-1 4 0 6M21 9c1 2 1 4 0 6"/></svg><span class="l">Xoay máy</span></button>
- <button id="b-music"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg><span class="l">Nhạc</span></button>
- <button id="b-rooms"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="6"/><rect x="14" y="5" width="7" height="6"/><rect x="3" y="14" width="7" height="6"/><rect x="14" y="14" width="7" height="6"/></svg><span class="l">Phòng</span></button>
- <button id="b-map" class="on"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span class="l">Mặt bằng</span></button>
- <button id="b-meas"><svg class="i" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span class="l">Thước đo</span></button>
- <button id="b-lang" aria-label="Language">EN</button>
- <button id="b-shot"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="l">Chụp ảnh</span></button>
- <button id="b-fs"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="l">Toàn màn hình</span></button>
-</div>
-<aside id="panel" class="drawer" aria-label="Thước đo">
- <button class="x" id="b-close" aria-label="Đóng"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
- <h2>Thước đo</h2>
- <div><h3>Cách đo</h3><div class="seg" id="modes"><button data-m="4" class="on">Tự động</button><button data-m="0">Trên sàn</button><button data-m="1">Chiều cao</button><button data-m="3">Trên tường</button><button data-m="2" id="m3d" disabled hidden>Theo 3D</button></div>
- <p id="note" style="color:var(--mute);font-size:13px;margin:10px 0 0">Bấm điểm đầu trên sàn. Điểm thứ hai: bấm chỗ khác trên sàn để đo khoảng cách, hoặc bấm thẳng phía trên để đo chiều cao.</p><p style="color:var(--mute);font-size:12px;margin:6px 0 0">Esc hoặc chuột phải: huỷ đoạn đang đo. Đóng bảng này: thoát thước đo.</p></div>
- <div><h3>Đơn vị</h3><div class="seg"><button id="u-m" class="on">Mét</button><button id="u-mm">Milimét</button></div></div>
- <div id="scale" hidden><h3>Tỉ lệ</h3>
-  <div class="f"><label>Máy ảnh cao (m)<input id="ch" inputmode="decimal" value="1,5"></label><span></span></div>
-  <div class="f" style="margin-top:12px"><label>Hiệu chỉnh bằng vật chuẩn<select id="std"><option value="">Chọn vật…</option><option value="2.15">Cửa đi · 2,10–2,20</option><option value="0.74">Mặt bàn ăn · 0,72–0,76</option><option value="0.875">Mặt bếp · 0,85–0,90</option><option value="0.45">Mặt ngồi ghế ăn · 0,43–0,47</option><option value="0.70">Mặt ghế bar · 0,65–0,75</option><option value="0.425">Mặt ngồi sofa · 0,40–0,45</option><option value="1.10">Lan can · 1,10</option><option value="0.165">Bậc thang · 0,15–0,18</option></select></label><span></span></div>
-  <div class="f" style="margin-top:12px"><label>Số thật của đoạn vừa đo (m)<input id="real" inputmode="decimal"></label><button id="cal" class="ghost">Áp dụng</button></div>
- </div>
- <div><h3>Số đã đo</h3><ul id="list"></ul>
- <div style="display:flex;gap:8px;margin-top:12px"><button id="copy" class="ghost">Sao chép</button><button id="clr" class="ghost">Xoá hết</button></div></div>
- <div id="tools" hidden><h3>Vị trí điểm</h3><p style="color:var(--mute);font-size:12px;margin:0 0 8px">Kéo các vòng nhấp nháy tới chỗ sàn trống, dễ nhìn. Bấm lên mặt bằng nhỏ để đặt vị trí điểm đang xem. Kéo thanh dưới để xoay ảnh tới khi vòng tròn trên sàn nằm đúng chỗ các điểm khác.</p><label style="font-size:12px;color:var(--mute)">Xoay ảnh (độ)<input id="rot" type="range" min="-180" max="180" value="0" style="border:0"></label><button id="viewset" class="ghost" style="margin:8px 8px 0 0">Đặt góc nhìn đầu</button><br><button id="cfgsave" style="margin:8px 8px 14px 0">Lưu cho khách xem</button><button id="cfg" class="ghost" style="margin:8px 0 14px">Sao chép cấu hình</button><h3>Dữ liệu 3D</h3><label class="up ghost" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--hair);font-size:13px">Mở file .glb, camera, ảnh<input id="files" type="file" multiple accept=".glb,.json,.jpg,.jpeg,.png" hidden></label></div>
-</aside>
-<div id="shot"><figure><img id="shotimg" alt="Ảnh chụp tour"><p id="shotnote">Chuột phải vào ảnh → Lưu ảnh. Trên điện thoại: nhấn giữ ảnh → Lưu.</p><div style="display:flex;gap:8px"><button id="shotdl" class="ghost">Tải ảnh</button><button id="shotx" class="ghost">Đóng</button></div></figure></div><div id="hs" class="ui"></div><div id="lab"></div><div id="hint"></div>
-<section id="intro"><div><div class="w">The Residences at Melia Seychelles</div><h1>Penthouse <i>4B</i></h1><p>Tham quan 360° · đo kích thước thật</p><button id="go">Bắt đầu tham quan</button><div class="ld" id="ld">Đang tải…</div></div></section>
+:root{--bg:light-dark(#f7f4ef,#14303a);--ink:light-dark(#1d3c45,#f2ede4);--mu:light-dark(#4e6a71,#a9bfc3);--or:#e07030;--sea:light-dark(#1d3c45,#f2ede4);--sea2:light-dark(#eae4da,#1d3c45);--line:light-dark(#d8d0c3,#2e5560)}
+
+.tag{color:var(--or)}.tabs button.on{background:#1d3c45;border-color:#1d3c45;color:#fff}
+.cta{position:sticky;bottom:0;z-index:5;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:12px 16px;background:#1d3c45e6;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.cta a{min-height:44px;display:inline-flex;align-items:center;padding:0 28px;border-radius:999px;border:1px solid var(--or);color:#fff;text-decoration:none;font:500 14px Jost,sans-serif}
+.cta a.p{background:var(--or)}.cta a:hover{background:var(--or)}
+.bar i{background:#1d3c45;color:#fff}
+.cam .im{position:relative}.cam .ft{position:absolute;top:12px;right:12px;padding:5px 11px;border-radius:999px;background:#e07030;color:#fff;font:600 12px Jost,sans-serif;letter-spacing:.03em;box-shadow:0 4px 14px rgba(0,0,0,.25)}</style></head><body>
+<header class="band"><div class="in"><div class="top"><span>Meliá Residences Seychelles</span><button class="lang" id="lang">EN</button></div><h1 style="margin-top:22vh" data-t>Sống bên vịnh Eden Island</h1><p data-t>Mười điểm nhìn của dự án: toàn cảnh từ trên cao, hồ bơi, nhà hàng sân thượng và từng loại căn hộ.</p></div></header>
+
+<section class="band"><div class="in"><h2 data-t>Các điểm nhìn 360</h2><p class="sub" data-t>Đủ 10 điểm nhìn theo hồ sơ, thêm phòng ngủ căn 1B, căn 2A và ảnh hiện trạng. Bấm vào ảnh để xoay 360.</p><div class="grid" id="cams"></div></div></section>
+
+<section class="band alt"><div class="in"><h2 data-t>Mặt bằng căn hộ</h2><p class="sub" data-t>Bản vẽ thiết kế (DD, REV A). Bấm vào bản vẽ để phóng to.</p>
+<div class="tabs" id="tabs"></div><div class="plan"><img id="pimg" alt="Mặt bằng"></div></div></section>
+
+<section class="band"><div class="in"><h2 data-t>Bảng loại căn</h2><p class="sub" data-t>Số căn mỗi loại, đọc từ bảng Room Matrix trong hồ sơ DD. Loại 3A và 3B chiếm phần lớn dự án.</p>
+<div class="kpi"><div>68<small data-t>căn hộ</small></div><div>12<small data-t>loại căn</small></div><div>6<small data-t>tầng</small></div></div><div class="mx" id="mx"></div>
+<p class="note" data-t>Hồ sơ DD không ghi diện tích (m²) của từng căn. Khi có bảng diện tích từ chủ đầu tư, sẽ bổ sung vào đây.</p></div></section>
+
+<footer class="band"><div class="in">Melia Residences Seychelles · <span data-t>Ảnh 360 render, 06/2024</span></div></footer>
+<nav class="cta"><a class="p" href="https://theresidencesatmeliaseychelles.com/" target="_blank" rel="noopener" data-t>Đặt lịch xem nhà</a><a href="https://theresidencesatmeliaseychelles.com/" target="_blank" rel="noopener" data-t>Yêu cầu gọi lại</a></nav><div id="pv"><button id="pvx" data-t>Đóng</button><div id="pvt"></div></div><div id="zm"><img alt=""></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-{
-const $=id=>document.getElementById(id);
-const PP=[[190,416],[494,397],[353,738],[705,334],[481,167]];
-const scenes=[['Phòng khách','p0.jpg','t0.jpg'],['Phòng khách · góc sofa','p1.jpg','t1.jpg'],['Phòng khách · cửa kính','p2.jpg','t2.jpg'],['Bếp mở','p3.jpg','t3.jpg'],['Bàn ăn','p4.jpg','t4.jpg']].map(([name,img,th],i)=>({name,img,th,cam:null,yaw:0,pp:PP[i],rot:[-25,-30,-52,-7,-7][i]*Math.PI/180}));
-const PX=78.9,O=[190,416];const toCam=s=>s.pp?{pos:[(s.pp[0]-O[0])/PX,1.5,(s.pp[1]-O[1])/PX],height_m:1.5}:s.cam;
-try{const c=JSON.parse(localStorage.getItem('t360cfg4')||'null');if(c)c.forEach((x,i)=>{if(scenes[i]){scenes[i].pp=x.pp;scenes[i].rot=x.rot}})}catch(_){}
-scenes.forEach(s=>s.cam=toCam(s));
-const cv=$('c'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.autoClear=false;
-const pano=new THREE.Scene(),geo=new THREE.Scene(),cam=new THREE.PerspectiveCamera(75,1,.01,200);
-const sph=new THREE.Mesh(new THREE.SphereGeometry(50,96,64),new THREE.MeshBasicMaterial({side:THREE.BackSide}));sph.scale.x=-1;pano.add(sph);
-const marks=new THREE.Group();pano.add(marks);
-const TL=new THREE.TextureLoader(),cache={};let cur=0,yaw=0,pitch=0,fov=75,mode=4,unit='m',cH=1.5,glb=null,A=null,B=null,meas=[];
-const dirTo=(p)=>p.clone().sub(cam.position).normalize();
-let first=true;
-function load(i){const go=()=>{cur=i;const s=scenes[i];$('room').textContent=T(s.name);$('idx').textContent=String(i+1).padStart(2,'0')+' — '+String(scenes.length).padStart(2,'0');clearPair();
- [...$('rooms').children].forEach((b,k)=>b.className=k==i?'on':'');
- const set=t=>{sph.material.map=t;sph.material.needsUpdate=true;$('ld').textContent='';cv.classList.remove('fade');first=false};
- if(cache[s.img])set(cache[s.img]);else{$('ld').textContent=T('Đang tải ảnh…');TL.load(s.url||s.img,t=>{t.anisotropy=R.capabilities.getMaxAnisotropy();cache[s.img]=t;set(t)})}
- const p=s.cam?new THREE.Vector3(...s.cam.pos):new THREE.Vector3();cam.position.copy(p);sph.position.copy(p);marks.position.copy(p);
- if(Array.isArray(s.view)){yaw=s.view[0];pitch=s.view[1];if(s.view[2]){fov=s.view[2];cam.fov=fov;cam.updateProjectionMatrix()}}
- if(s.cam&&s.cam.height_m)setCH(s.cam.height_m);
- sph.rotation.y=s.pp?s.rot:(s.cam&&s.cam.yaw_deg!=null?Math.atan2(-Math.cos(s.cam.yaw_deg*Math.PI/180),-Math.sin(s.cam.yaw_deg*Math.PI/180))+s.yaw:s.yaw);if($('rot'))$('rot').value=Math.round((s.rot||0)*180/Math.PI);
- drawMap();buildPins()};if(first)go();else{cv.classList.add('fade');setTimeout(go,450)}}
-$('rooms').innerHTML=scenes.map((s,i)=>`<button aria-label="${s.name}"><img src="${s.th}" alt=""><span>${s.name}</span></button>`).join('');
-[...$('rooms').children].forEach((b,i)=>b.onclick=()=>{if(i!=cur)load(i)});
-// measuring
-const rc=new THREE.Raycaster();
-function ray(e){const r=cv.getBoundingClientRect();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);return rc.ray.direction.clone()}
-const flo=d=>{const t=cH/Math.max(1e-3,-d.y);return new THREE.Vector3(d.x*t,-cH,d.z*t)};let CEIL=2.82;
-const ceil=d=>{const h=CEIL-cH,t=h/Math.max(1e-3,d.y);return new THREE.Vector3(d.x*t,h,d.z*t)};
-const surf=d=>d.y<-0.02?flo(d):d.y>0.02?ceil(d):null;
-// a point = {p: position relative to the camera, in metres}
-let wall=null,wb=[];
-function pick(e,base){const d=ray(e);const g3=()=>{if(!glb)return null;const h=rc.intersectObject(glb,true)[0];return h?{p:h.point.clone().sub(cam.position)}:null};
- if(glb&&!base&&(mode==1||mode==4)){const q=g3();if(q)return q}
- if(mode==3&&wall){const dn=d.dot(wall.n);if(Math.abs(dn)<1e-4)return;const t=wall.c/dn;if(t<=0)return;return{p:d.clone().multiplyScalar(t)}}
- if(mode==2){if(!glb)return;const h=rc.intersectObject(glb,true)[0];if(!h){snapUI(null);return}const p=(e&&e.shiftKey?(snapUI(null),h.point.clone()):snapPt(h,e)).sub(cam.position);const on=objName(h);if(base){const v=p.clone().sub(base.p),hz=Math.hypot(v.x,v.z),vy=Math.abs(v.y);if(hz<vy*0.12){p.x=base.p.x;p.z=base.p.z}else if(vy<hz*0.06)p.y=base.p.y}return{p,o:on}}
- if(mode==1&&base){const r=Math.hypot(base.p.x,base.p.z),k=d.y/Math.max(1e-4,Math.hypot(d.x,d.z));if(r*k>CEIL-cH+0.01){hint('Điểm đầu chưa nằm trên sàn nên số đo bị chạm trần. Vật treo trên tường thì chọn Trên tường, hoặc mở file .glb để đo Theo 3D.');return}return{p:new THREE.Vector3(base.p.x,Math.min(CEIL-cH,Math.max(-cH,r*k)),base.p.z)}}
- if(mode==4){const far=q=>!q||Math.hypot(q.x,q.z)>12;
-  if(!base){if(d.y>-0.02){const wbtn=document.querySelector('#modes button[data-m="3"]');if(wbtn)wbtn.onclick();setTimeout(()=>hint('Điểm trên tường: đã chuyển sang Trên tường. Bấm chân tường ngay dưới vật trước, rồi bấm 2 điểm trên vật.'),0);return}const q=flo(d);if(far(q)){hint('Bấm điểm đầu trên sàn, gần hơn một chút.');return}return{p:q}}
-  const bp=base.p,ad=Math.atan2(d.x,d.z),ab=Math.atan2(bp.x,bp.z);let da=Math.abs(ad-ab);if(da>Math.PI)da=2*Math.PI-da;
-  const bd=bp.clone().normalize(),up=bp.y<0?d.y>bd.y:d.y<bd.y,cross=Math.sign(d.y)!=Math.sign(bp.y);
-  if(cross||(da<0.05&&up)){const r=Math.hypot(bp.x,bp.z),k=d.y/Math.max(1e-4,Math.hypot(d.x,d.z));return{p:new THREE.Vector3(bp.x,Math.min(CEIL-cH,Math.max(-cH,r*k)),bp.z)}}
-  const q=surf(d);if(far(q)){hint('Điểm này không nằm trên sàn hay trần. Đo trên mặt tường thì chọn Trên tường.');return}return{p:q}}
- if(mode==0){const q=surf(d);if(!q||Math.hypot(q.x,q.z)>12){hint('Điểm này không nằm trên sàn hay trần. Đo cạnh đứng hoặc trên tường thì chọn Trên tường hoặc Chiều cao.');return}if(base&&Math.sign(q.y)!=Math.sign(base.p.y)){hint('Hai điểm phải cùng trên sàn hoặc cùng trên trần. Đo giữa sàn và trần thì dùng Chiều cao.');return}return{p:q}}
- if(mode==1&&!base&&d.y>0.02){const q=ceil(d);if(Math.hypot(q.x,q.z)<12)return{p:q}}
- if(mode!=3&&d.y>-0.02){if(!base)hint('Điểm đầu phải ở chỗ chân vật chạm sàn. Muốn đo trên tường, chọn chế độ Trên tường.');return}
- return{p:flo(d)}}
-
-// bat diem: hut vao dinh / canh cua tam giac duoc tro toi (12 px); giu Shift de bam tu do
-const SNAP_PX=12;
-function scr(v){const r=cv.getBoundingClientRect(),q=v.clone().project(cam);return{x:(q.x+1)/2*r.width+r.left,y:(1-q.y)/2*r.height+r.top}}
-function snapPt(h,e){const o=h.object,g=o.geometry,f=h.face;const nm=objName(h);if(!f||!g||!g.attributes.position||nm=='Sàn'||nm=='Tường'||nm=='Trần'){snapUI(null);return h.point.clone()}
- const P=g.attributes.position,vs=[f.a,f.b,f.c].map(i=>new THREE.Vector3().fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld));
- const m={x:e.clientX,y:e.clientY};let best=null,bd=SNAP_PX;
- vs.forEach(v=>{const s2=scr(v),d=Math.hypot(s2.x-m.x,s2.y-m.y);if(d<bd){bd=d;best={p:v.clone(),k:'v'}}});
- if(!best){bd=SNAP_PX;for(let i=0;i<3;i++){const A0=vs[i],B0=vs[(i+1)%3],sa=scr(A0),sb=scr(B0),dx=sb.x-sa.x,dy=sb.y-sa.y,L=dx*dx+dy*dy;if(L<1)continue;let t=((m.x-sa.x)*dx+(m.y-sa.y)*dy)/L;t=Math.max(0,Math.min(1,t));const d=Math.hypot(sa.x+dx*t-m.x,sa.y+dy*t-m.y);if(d<bd){bd=d;best={p:A0.clone().lerp(B0,t),k:'e'}}}}
- snapUI(best);return best?best.p:h.point.clone()}
-function snapUI(b){let el=$('snapi');if(!el){el=document.createElement('div');el.id='snapi';el.style.cssText='position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;pointer-events:none;z-index:40;border:2px solid #d9c29a;box-shadow:0 0 6px rgba(0,0,0,.6);display:none';document.body.appendChild(el)}
- if(!b){el.style.display='none';return}const s2=scr(b.p);el.style.left=s2.x+'px';el.style.top=s2.y+'px';el.style.borderRadius=b.k=='v'?'2px':'50%';el.style.transform=b.k=='v'?'rotate(45deg)':'none';el.style.display='block'}
-// kinh lup x3 canh con tro khi dang do
-let LM=null;const loupe=document.createElement('canvas');loupe.width=loupe.height=96;loupe.style.cssText='position:fixed;width:96px;height:96px;border-radius:50%;border:1.5px solid #d9c29a;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:none;z-index:39;display:none';document.body.appendChild(loupe);
-addEventListener('pointermove',e=>{LM={x:e.clientX,y:e.clientY}});
-function drawLoupe(){if(!(started&&pan.classList.contains('open'))){const el=$('snapi');if(el)el.style.display='none'}const on=false&&LM&&started&&pan.classList.contains('open')&&!down;if(!on){loupe.style.display='none';return}
- const r=cv.getBoundingClientRect(),k=cv.width/r.width,sz=32*k,cx=(LM.x-r.left)*k,cy=(LM.y-r.top)*k,x=LM.x+24,y=LM.y-120;
- const c=loupe.getContext('2d');c.drawImage(cv,cx-sz/2,cy-sz/2,sz,sz,0,0,96,96);c.strokeStyle='rgba(217,194,154,.9)';c.lineWidth=1;c.beginPath();c.moveTo(48,40);c.lineTo(48,56);c.moveTo(40,48);c.lineTo(56,48);c.stroke();
- loupe.style.left=(x+96>innerWidth?LM.x-120:x)+'px';loupe.style.top=(y<0?LM.y+24:y)+'px';loupe.style.display='block'}
-
-// nhan dien vat dang do: ten vat trong 3ds Max (da lam sach) hoac san / tuong / tran theo huong mat
-const GENERIC=/^(box|plane|line|object|mesher|rectangle|shape|cylinder|editable|group|layer|mesh|node|polygon|wall|floor|ceiling|slab)\b/i;
-function objName(h){let o=h.object,n='';while(o&&!n){n=(o.name||'').trim();if(/^(mesh|node)_?\d*$/i.test(n))n='';o=o.parent}
- n=n.replace(/[_\-]+/g,' ').replace(/\(.*?\)/g,' ').replace(/\b\d+\b/g,' ').replace(/\d+$/,'').replace(/\s+/g,' ').trim();
- let ny=0;if(h.face){const nn=h.face.normal.clone().transformDirection(h.object.matrixWorld);ny=nn.y}
- if(!n||GENERIC.test(n)){return ny>0.8?'Sàn':ny<-0.8?'Trần':'Tường'}return n.length>28?n.slice(0,27)+'…':n}
-function kind3(A,B){const v=B.p.clone().sub(A.p),hz=Math.hypot(v.x,v.z),vy=Math.abs(v.y),dir=hz<vy*0.12?'chiều cao':vy<hz*0.06?'chiều ngang':'';
- const a=A.o||'',b=B.o||'';const who=a==b?a:(a&&b?a+' → '+b:a||b);return [who,dir].filter(Boolean).join(' · ')||'3D'}
-const dist=(a,b)=>a.p.distanceTo(b.p);
-const fmt=v=>unit=='m'?v.toFixed(2).replace('.',',')+' m':Math.round(v*1000).toLocaleString('vi-VN')+' mm';
-const kinds=['Trên sàn','Chiều cao','Theo 3D','Trên tường','Tự động'];
-const gold=new THREE.MeshBasicMaterial({color:0xd9c29a,depthTest:false}),lm=new THREE.LineBasicMaterial({color:0xd9c29a,depthTest:false});
-const dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#d9c29a';g.beginPath();g.arc(32,32,22,0,7);g.fill();g.lineWidth=5;g.strokeStyle='rgba(20,16,12,.8)';g.stroke();return new THREE.CanvasTexture(c)})(),dotMat=new THREE.SpriteMaterial({map:dotTex,depthTest:false,sizeAttenuation:false});
-function dot(p){const s=new THREE.Sprite(dotMat);s.scale.setScalar(.022);s.renderOrder=9;s.position.copy(p);marks.add(s);return s}
-let line=null,bDot=null,lastB=null;
-function clearPair(){marks.clear();A=B=null;if(typeof wall!='undefined'){wall=null;wb=[]}line=bDot=null;$('lab').style.display='none'}
-function draw(b){lastB=b.p;if(!line){line=new THREE.Line(new THREE.BufferGeometry(),lm);line.renderOrder=9;marks.add(line)}
- line.geometry.setFromPoints([A.p,b.p]);if(!bDot)bDot=dot(b.p);bDot.position.copy(b.p);
- $('lab').textContent=fmt(dist(A,b));$('lab').style.display='block'}
-function render(){$('list').innerHTML=meas.map((m,i)=>`<li data-i="${i}" style="cursor:pointer"><span>${T('Đoạn')} ${meas.length-i} · ${T(m.room)}<small>${T(m.kind)}</small></span><span class="v">${m.txt||fmt(m.v)}</span><button data-i="${i}" aria-label="Xoá">✕</button></li>`).join('')||'<li style="color:var(--mute)">'+T('Chưa có số đo.')+'</li>';
- [...$('list').querySelectorAll('button')].forEach(b=>b.onclick=e=>{e.stopPropagation();meas.splice(+b.dataset.i,1);render()});
- [...$('list').querySelectorAll('li[data-i]')].forEach(li=>li.onclick=()=>{const m=meas[+li.dataset.i];const show=()=>{clearPair();A={p:m.a.clone()};dot(A.p);B={p:m.b.clone()};draw(B);
-   const mid=A.p.clone().add(B.p).multiplyScalar(.5);yaw=Math.atan2(-mid.x,-mid.z);pitch=Math.atan2(mid.y,Math.hypot(mid.x,mid.z))};
-   if(m.si!=cur){load(m.si);setTimeout(show,700)}else show()});
- if(A&&B)$('lab').textContent=fmt(dist(A,B))}
-let down=null;
-cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,yaw,pitch};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!down){if(started&&A&&!B&&pan.classList.contains('open')){const q=pick(e,A);if(q)draw(q)}return}const k=fov/75*.004;yaw=down.yaw+(e.clientX-down.x)*k;pitch=Math.max(-1.5,Math.min(1.5,down.pitch+(e.clientY-down.y)*k))});
-cv.addEventListener('pointerup',e=>{if(!down)return;const m=Math.hypot(e.clientX-down.x,e.clientY-down.y)>5;down=null;if(m||!started)return;
- if(hot(e))return;if(!pan.classList.contains('open'))return;
- if(mode==3&&!wall){const d=ray(e);const q=surf(d);
-  const facing=b=>{const n=new THREE.Vector3(b.x,0,b.z).normalize();wall={n,c:b.dot(n)};wb=[];marks.clear();const p=pick(e);if(p){A=p;dot(p.p);hint('Đã nhận mặt tường (coi như tường nhìn thẳng). Bấm điểm thứ hai.')}};
-  if(!q){if(wb.length==1)return facing(wb[0]);hint('Bấm đúng mép tường: chỗ tường gặp sàn hoặc gặp trần.');return}
-  if(wb.length==1){const a0=Math.atan2(wb[0].x,wb[0].z),a1=Math.atan2(q.x,q.z);let da=Math.abs(a0-a1);if(da>Math.PI)da=2*Math.PI-da;const r0=Math.hypot(wb[0].x,wb[0].z),r1=Math.hypot(q.x,q.z);if(da<0.14||Math.hypot(q.x-wb[0].x,q.z-wb[0].z)<0.3||(q.y<0&&r1>r0*1.25+0.3))return facing(wb[0])}
-  wb.push(q);dot(q);
-  if(wb.length==2){const t=wb[1].clone().sub(wb[0]);const n=new THREE.Vector3(-t.z,0,t.x).normalize();const c0=wb[0].dot(n);if(Math.abs(c0)<0.4){const b0=wb[0];wb=[];marks.clear();const nn=new THREE.Vector3(b0.x,0,b0.z).normalize();wall={n:nn,c:b0.dot(nn)};hint('Hai điểm gần như thẳng hàng với máy ảnh, nên coi như tường nhìn thẳng. Giờ bấm 2 điểm trên tường.');return}wall={n,c:c0};marks.clear();wb=[];hint('Đã nhận mặt tường. Giờ bấm 2 điểm trên tường.')}else hint('Bấm thêm 1 điểm dọc mép tường (chân tường hoặc mép trần), hoặc bấm luôn lên tường nếu đang nhìn thẳng vào tường.');return}
- if(B||!A){const p=pick(e);if(!p)return;const kw=wall;clearPair();wall=kw;A=p;dot(p.p);hint(mode==1?'Giờ bấm đỉnh của vật, nét đo luôn thẳng đứng.':mode==4?'Bấm điểm thứ hai. Bấm thẳng phía trên điểm đầu sẽ đo chiều cao, bấm chỗ khác trên sàn sẽ đo khoảng cách.':'Giờ bấm điểm thứ hai.');return}
- const q=pick(e,A);if(!q)return;B=q;draw(B);const v=dist(A,B);
- meas.unshift({room:scenes[cur].name,kind:mode==4?(Math.abs(A.p.y-B.p.y)<1e-6?(A.p.y<0?'Trên sàn':'Trên trần'):'Chiều cao'):kinds[mode],v,a:A.p.clone(),b:B.p.clone(),si:cur});if(mode==2)meas[0].kind=kind3(A,B);render()});
-cv.addEventListener('wheel',e=>{e.preventDefault();fov=Math.max(30,Math.min(100,fov+e.deltaY*.04));cam.fov=fov;cam.updateProjectionMatrix()},{passive:false});
-const notes=['Bấm hai điểm trên sàn hoặc trên trần.','Bấm chân vật chạm sàn, rồi đỉnh ngay phía trên.','Bấm hai điểm bất kỳ trên khối 3D.','Bấm 2 điểm dọc mép tường (chân tường hoặc mép trần), rồi bấm 2 điểm trên tường để đo.','Bấm điểm đầu trên sàn. Điểm thứ hai: bấm chỗ khác trên sàn để đo khoảng cách, hoặc bấm thẳng phía trên để đo chiều cao.'];
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{if(b.disabled)return;mode=+b.dataset.m;$('note').textContent=T(notes[mode]);document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x==b));clearPair()});
-$('u-m').onclick=()=>{unit='m';$('u-m').className='on';$('u-mm').className='';render()};
-$('u-mm').onclick=()=>{unit='mm';$('u-mm').className='on';$('u-m').className='';render()};
-const num=s=>parseFloat(String(s).replace(',','.'));
-function setCH(v){cH=v;$('ch').value=String(+v.toFixed(3)).replace('.',',')}
-$('ch').onchange=()=>{const v=num($('ch').value);if(v>0)cH=v;render()};
-$('std').onchange=e=>{if(e.target.value)$('real').value=e.target.value.replace('.',',')};
-$('cal').onclick=()=>{const v=num($('real').value);if(!(A&&B&&v>0)){hint('Đo một đoạn trước, rồi nhập số thật.');return}
- if(mode==2){hint('Chế độ Theo 3D đã đúng tỉ lệ, không cần hiệu chỉnh.');return}
- setCH(cH*v/dist(A,B));meas[0]&&(meas[0].v=dist(A,B));render();hint('Đã hiệu chỉnh: máy ảnh cao '+$('ch').value+' m')};
-$('copy').onclick=async()=>{const t=meas.map(m=>`${m.room}\t${m.kind}\t${fmt(m.v)}`).join('\n');try{await navigator.clipboard.writeText(t);hint('Đã sao chép '+meas.length+' số đo.')}catch(e){hint('Trình duyệt không cho sao chép.')}};
-$('clr').onclick=()=>{meas=[];clearPair();render()};
-const pan=$('panel');$('b-meas').onclick=()=>{pan.classList.toggle('open');$('b-meas').classList.toggle('on',pan.classList.contains('open'));$('rooms').classList.remove('open');$('b-rooms').classList.remove('on')};$('b-close').onclick=()=>{pan.classList.remove('open');$('b-meas').classList.remove('on')};
-$('b-rooms').onclick=()=>{const o=$('rooms').classList.toggle('open');$('b-rooms').classList.toggle('on',o)};
-$('b-fs').onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>hint('Không mở được toàn màn hình ở đây.'))};
-let ht;function hint(t){$('hint').textContent=T(t);$('hint').style.opacity=1;clearTimeout(ht);ht=setTimeout(()=>$('hint').style.opacity=0,2800)}
-let started=false,it;function wake(){document.body.classList.remove('idle');clearTimeout(it);it=setTimeout(()=>{if(started&&!pan.classList.contains('open')&&!A)document.body.classList.add('idle')},4500)}
-['pointermove','pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,wake,{passive:true}));
-$('go').onclick=()=>{started=true;$('intro').classList.add('gone');wake()};
-const sync=()=>{const o=pan.classList.contains('open');document.body.classList.toggle('measuring',o);if(!o)clearPair()};new MutationObserver(sync).observe(pan,{attributes:true,attributeFilter:['class']});
-addEventListener('keydown',e=>{if(e.key=='Escape'){if(A&&!B)clearPair();else{pan.classList.remove('open');$('b-meas').classList.remove('on')}}});
-cv.addEventListener('contextmenu',e=>{e.preventDefault();clearPair()});
-
-// khoi 3D gan san (model.glb, xuat tu 3ds Max): do thong minh, khong can chon cach do
-const GLB_CAMS=[[45.4037,21.2896,-68.8866],[46.3493,21.2896,-65.9131],[42.3564,21.2896,-65.3545],[48.1913,21.2896,-63.7713],[49.2714,21.2896,-67.919]];
-const GLB_R=[[0.448386,-0.89384],[0.89384,0.448386]],GLB_T=[41.7833,71.0856];
-function useGlb(){new THREE.GLTFLoader().load('model.glb',r=>{const g=r.scene;g.updateMatrixWorld(true);const rd=new THREE.Raycaster();
-  rd.set(new THREE.Vector3(...GLB_CAMS[0]),new THREE.Vector3(0,-1,0));const h0=rd.intersectObject(g,true)[0];const fy=h0?h0.point.y:GLB_CAMS[0][1]-1.5;
-  const R=GLB_R,m=new THREE.Matrix4().set(R[0][0],0,R[1][0],GLB_T[0],0,1,0,-fy,R[0][1],0,R[1][1],GLB_T[1],0,0,0,1);
-  const wrap=new THREE.Group();wrap.add(g);wrap.applyMatrix4(m);wrap.updateMatrixWorld(true);
-  glb=wrap;glb.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ccff,wireframe:true,transparent:true,opacity:.25})});geo.add(glb);
-  scenes.forEach((s,i)=>{const c=GLB_CAMS[i];if(!c)return;const p=new THREE.Vector3(...c).applyMatrix4(m);rd.set(p,new THREE.Vector3(0,-1,0));const h=rd.intersectObject(glb,true)[0];const hh=h&&h.distance>0.3&&h.distance<4?h.distance:1.5;s.cam={pos:[p.x,p.y,p.z],height_m:+hh.toFixed(3)};});
-  // do thong minh: an cac nut chon cach do
-  mode=2;const md=$('modes');if(md){md.style.display='none'}$('note').textContent=T('Bấm 2 điểm bất kỳ: sàn, tường, đồ vật. Bấm thẳng phía trên điểm đầu để đo chiều cao. Bấm đúp vào đồ vật để xem cả kích thước.');
-  if(scenes[cur]){const s=scenes[cur];setCH(s.cam.height_m);const p=new THREE.Vector3(...s.cam.pos);cam.position.copy(p);sph.position.copy(p);marks.position.copy(p)}
-  if(typeof drawMap=='function')drawMap()},undefined,()=>{})}
-useGlb();
-
-// bam dup vao do vat: hien kich thuoc ca vat (rong x sau x cao) theo hop bao cua vat trong 3ds Max
-let objBox=null;
-cv.addEventListener('dblclick',e=>{if(!glb||!started||!pan.classList.contains('open'))return;ray(e);const h=rc.intersectObject(glb,true)[0];if(!h)return;
- if(meas[0]&&!meas[0].txt&&meas[0].v<0.05)meas.shift();clearPair();const o=h.object,name=objName(h);if(name=='Sàn'||name=='Tường'||name=='Trần'){hint('Bấm đúp vào đồ vật (bàn, ghế, sofa...) để xem kích thước.');return}
- o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox,sc=new THREE.Vector3();o.matrixWorld.decompose(new THREE.Vector3(),new THREE.Quaternion(),sc);
- const sz=bb.getSize(new THREE.Vector3()).multiply(sc);const w=Math.max(sz.x,sz.z),d=Math.min(sz.x,sz.z),hgt=sz.y;
- objBox=new THREE.BoxHelper(o,0xd9c29a);objBox.position.sub(marks.position);objBox.renderOrder=9;marks.add(objBox);
- const f=v=>unit=='m'?v.toFixed(2).replace('.',','):Math.round(v*1000).toLocaleString('vi-VN');
- const txt=f(w)+' × '+f(d)+' × '+f(hgt)+(unit=='m'?' m':' mm');
- meas.unshift({room:scenes[cur].name,kind:name+' · R × S × C',v:w,txt,si:cur,a:new THREE.Vector3(),b:new THREE.Vector3()});render();hint(name+': '+txt)});
-// files: .glb + _cameras.json + images, paired by camera name inside file name
-$('files').onchange=async e=>{const fs=[...e.target.files];let cams=null;
- for(const f of fs)if(/\.json$/i.test(f.name)){try{cams=JSON.parse(await f.text()).cameras}catch(_){hint('File camera .json bị lỗi.')}}
- const imgs=fs.filter(f=>/\.(jpe?g|png)$/i.test(f.name));
- if(imgs.length){scenes.length=0;imgs.forEach(f=>{const u=URL.createObjectURL(f);scenes.push({name:f.name.replace(/\.\w+$/,''),img:u,url:u,th:u,cam:null,yaw:0})})}
- if(cams){const nk=t=>t.toLowerCase().replace(/vr360/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b0+(\d)/g,'$1').replace(/ /g,''),bare=t=>nk(t).replace(/\d+$/,'');scenes.forEach(s=>{const n=nk(s.name),by=(f)=>cams.filter(c=>n.includes(f(c.name))).sort((a,b)=>b.name.length-a.name.length)[0];const c=by(nk)||by(bare);if(c){s.cam=c;s.name=c.name.replace(/^VR360_?/i,'').replace(/_/g,' ')}})}
- const g=fs.find(f=>/\.glb$/i.test(f.name));
- if(g){new THREE.GLTFLoader().load(URL.createObjectURL(g),r=>{if(glb)geo.remove(glb);glb=r.scene;glb.traverse(o=>{if(o.isMesh)o.material=new THREE.MeshBasicMaterial({color:0x66ccff,wireframe:true,transparent:true,opacity:.25})});geo.add(glb);glb.updateMatrixWorld(true);{const rcd=new THREE.Raycaster();scenes.forEach(s=>{if(!s.cam||s.pp)return;rcd.set(new THREE.Vector3(...s.cam.pos),new THREE.Vector3(0,-1,0));const h=rcd.intersectObject(glb,true)[0];if(h&&h.distance>0.3&&h.distance<4)s.cam.height_m=+h.distance.toFixed(3)});if(scenes[cur]&&scenes[cur].cam)setCH(scenes[cur].cam.height_m);drawMap&&drawMap()}$('m3d').disabled=false;$('m3d').hidden=false;hint('Đã mở khối 3D. Chọn "Theo 3D" để đo chính xác.')},undefined,()=>hint('Không đọc được file .glb.'))}
- $('rooms').innerHTML=scenes.map(s=>`<button><img src="${s.th}" alt=""><span></span></button>`).join('');
- [...$('rooms').children].forEach((b,i)=>{b.querySelector('span').textContent=scenes[i].name;b.onclick=()=>load(i)});
- const miss=scenes.filter(s=>cams&&!s.cam).length;if(miss)hint(miss+' ảnh chưa ghép được camera: tên file phải chứa tên camera.');
- load(0)};
-let showGeo=false;addEventListener('keydown',e=>{if(e.key=='g'){showGeo=!showGeo;hint(showGeo?'Hiện khối 3D để kiểm tra độ khớp (phím G)':'Ẩn khối 3D')}});
-
-// product pins + material variants
-const PINS={0:[{u:477.96/4096,v:1348.08/2048,name:'Sofa 3 chỗ',desc:'Khung gỗ, lưng mây đan · R 2.400 × S 950 × C 780 mm',link:'#',vars:[['Bản gốc','p0.jpg','v/sw_orig.jpg'],['Bouclé be','v/p0_beige.jpg','v/sw_beige.jpg'],['Da cognac','v/p0_leather.jpg','v/sw_leather.jpg'],['Nhung xanh','v/p0_velvet.jpg','v/sw_velvet.jpg']]}]};
-let pins=[],curVar={};
-function setTex(url){const ap=t=>{sph.material.map=t;sph.material.needsUpdate=true};if(cache[url])return ap(cache[url]);$('ld').textContent=T('Đang tải ảnh…');TL.load(url,t=>{t.anisotropy=R.capabilities.getMaxAnisotropy();cache[url]=t;ap(t);$('ld').textContent=''})}
-function openProd(o){$('pn').textContent=T(o.name);$('pd').textContent=o.desc;$('pl').href=/^https:\/\//.test(o.link)?o.link:'#';$('pl').textContent=T('Xem sản phẩm');
- const k=curVar[cur]||0;$('pv').textContent=T('Vật liệu')+': '+T(o.vars[k][0]);
- $('psw').innerHTML=o.vars.map((v,i)=>`<button class="${i==k?'on':''}"><img src="${v[2]}" alt=""><span>${T(v[0])}</span></button>`).join('');
- [...$('psw').children].forEach((b,i)=>b.onclick=()=>{curVar[cur]=i;scenes[cur].img=o.vars[i][1];setTex(o.vars[i][1]);openProd(o)});wireProd(o);$('prod').classList.add('on')}
-const ADM=location.hash=='#hieu-chinh';
-function wireProd(o){if(!ADM)return;$('pn').contentEditable=$('pd').contentEditable='true';$('plin').hidden=$('padm').hidden=false;$('plin').value=o.link=='#'?'':o.link;
- $('pn').oninput=()=>{o.name=$('pn').textContent.trim()};$('pd').oninput=()=>{o.desc=$('pd').textContent.trim()};$('plin').oninput=()=>{const v=$('plin').value.trim();o.link=v;$('pl').href=/^https:\/\//.test(v)?v:'#'}}
-$('prodx').onclick=()=>$('prod').classList.remove('on');
-function buildPins(){$('pins').innerHTML='';pins=[];$('prod').classList.remove('on');(PINS[cur]||[]).forEach(o=>{const th=o.u*2*Math.PI,ph=o.v*Math.PI;sph.updateMatrixWorld();const p=sph.localToWorld(new THREE.Vector3(-Math.cos(th)*Math.sin(ph),Math.cos(ph),Math.sin(th)*Math.sin(ph)).multiplyScalar(40));const b=document.createElement('button');b.className='pin';b.innerHTML='<span></span>';b.querySelector('span').textContent=T(o.name)+' · '+T('Đổi vật liệu');b.title=T(o.name);b.onclick=ev=>{ev.stopPropagation();openProd(o)};$('pins').appendChild(b);pins.push([b,p])})}
-function placePins(){const r=cv.getBoundingClientRect();pins.forEach(([el,p])=>{v4.copy(p).project(cam);const ok=v4.z<1&&Math.abs(v4.x)<1.05&&Math.abs(v4.y)<1.05;el.style.display=ok?'flex':'none';if(ok){el.style.left=(v4.x+1)/2*r.width+'px';el.style.top=(1-v4.y)/2*r.height+'px'}})}
-// hotspots + minimap from camera positions
-const hots=new THREE.Group();pano.add(hots);let hp=[];const v4=new THREE.Vector3();
-function hot(e){if(!hots.children.length)return false;const r=cv.getBoundingClientRect();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cam);const h=rc.intersectObjects(hots.children)[0];if(h){load(h.object.userData.i);return true}return false}
-function drawMap(){hots.clear();const cs=scenes.filter(s=>s.cam);if(cs.length<2){$('map').style.display='none';return}
- const here=scenes[cur].cam;
- $('hs').innerHTML='';hp=[];if(here)scenes.forEach((s,i)=>{if(!s.cam||i==cur)return;let p=new THREE.Vector3(...s.cam.pos);p.y-=s.cam.height_m||cH;if(p.distanceTo(cam.position)>14)return;const ko=cur+'-'+i;if(HSO[ko])p=cam.position.clone().add(new THREE.Vector3(...HSO[ko]));
-  const el=document.createElement('button');el.className='hp';el.innerHTML='<i></i><em></em><b></b><span></span>';el.querySelector('span').textContent=T(s.name);el.setAttribute('aria-label',T(s.name));el.onclick=()=>{if(el._drag)return;load(i)};
-  if(location.hash=='#hieu-chinh'){el.style.cursor='move';el.onpointerdown=ev=>{ev.stopPropagation();ev.preventDefault();el._drag=false;const mv=e2=>{el._drag=true;el.style.left=e2.clientX+'px';el.style.top=e2.clientY+'px';ent[1]=null},up=e2=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(el._drag){const d=ray(e2);if(d.y<-0.02){const q=flo(d);HSO[ko]=[q.x,q.y,q.z];saveHSO();ent[1]=cam.position.clone().add(q)}else ent[1]=p;setTimeout(()=>{el._drag=false},50)}};addEventListener('pointermove',mv);addEventListener('pointerup',up)}}
-  const ent=[el,p];$('hs').appendChild(el);hp.push(ent)});
- const adm=location.hash=='#hieu-chinh';
- $('msvg').setAttribute('viewBox','0 0 1100 846');
- $('msvg').innerHTML='<image href="plan.svg" x="0" y="0" width="1100" height="846"/>'+scenes.map((s,i)=>s.pp?`<g data-i="${i}" style="cursor:pointer"><circle cx="${s.pp[0]}" cy="${s.pp[1]}" r="${i==cur?34:26}" fill="${i==cur?'#d9c29a':'rgba(12,11,10,.75)'}" stroke="#f6f2ea" stroke-width="3"/><text x="${s.pp[0]}" y="${s.pp[1]+11}" text-anchor="middle" font-size="30" fill="${i==cur?'#141210':'#f6f2ea'}" font-family="Manrope">${i+1}</text></g>`:'').join('');
- [...$('msvg').querySelectorAll('g')].forEach(c=>c.onclick=e=>{e.stopPropagation();load(+c.dataset.i)});
- $('msvg').onclick=e=>{if(location.hash!='#hieu-chinh')return;const pt=$('msvg').createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform($('msvg').getScreenCTM().inverse());const sc=scenes[cur];sc.pp=[Math.round(q.x),Math.round(q.y)];sc.cam=toCam(sc);saveCfg();load(cur)};
- $('map').style.display='block'}
-let HSO={};try{HSO=JSON.parse(localStorage.getItem('t360hso')||'{}')}catch(_){}
-const saveHSO=()=>{try{localStorage.setItem('t360hso',JSON.stringify(HSO))}catch(_){}};
-function saveCfg(){try{localStorage.setItem('t360cfg4',JSON.stringify(scenes.map(s=>({pp:s.pp,rot:s.rot}))))}catch(_){}}
-// loop
-const w3=new THREE.Vector3();
-function frame(){const w=innerWidth,h=innerHeight;if(cv.width!==Math.floor(w*R.getPixelRatio())||cv.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
- if(!started&&!down)yaw+=.0008;cam.rotation.set(pitch,yaw,0,'YXZ');
- if(A&&line&&lastB){w3.copy(A.p).add(lastB).multiplyScalar(.5).add(cam.position).project(cam);if(w3.z<1){$('lab').style.display='block';$('lab').style.left=(w3.x+1)/2*w+'px';$('lab').style.top=(1-w3.y)/2*h+'px'}else $('lab').style.display='none'}
- placePins();hp.forEach(([el,p])=>{if(!p)return;v4.copy(p).project(cam);const ok=v4.z<1&&Math.abs(v4.x)<1.1&&Math.abs(v4.y)<1.1;el.style.display=ok?'grid':'none';if(ok){el.style.left=(v4.x+1)/2*w+'px';el.style.top=(1-v4.y)/2*h+'px'}});
- R.clear();R.render(pano,cam);if(showGeo&&glb){R.clearDepth();R.render(geo,cam)}drawLoupe();requestAnimationFrame(frame)}
-const D={"Đã tải ảnh.":"Image downloaded.","Nếu ảnh chưa tải về, chuột phải vào ảnh → Lưu ảnh.":"If nothing downloaded, right-click the image → Save image.","Nhạc": "Music", "Để lại thông tin": "Leave your details", "Họ tên": "Full name", "Số điện thoại": "Phone number", "Gửi qua Zalo": "Send via Zalo", "Đã chép lời nhắn, dán vào khung chat Zalo.": "Message copied, paste it into the Zalo chat.","Tự tham quan": "Auto tour", "Căn hộ": "Residence", "Xoay máy": "Gyro", "Diện tích": "Area", "Phòng ngủ": "Bedrooms", "Phòng tắm": "Bathrooms", "Trần cao": "Ceiling", "Tầm nhìn": "View", "Giá": "Price", "Liên hệ": "On request", "Biển và vịnh": "Sea and bay", "Đặt lịch xem nhà": "Book a viewing", "Gọi": "Call", "Căn penthouse với không gian sinh hoạt liền mạch, vách kính cong toàn chiều cao mở ra ban công và biển.": "A penthouse with seamless living spaces and full-height curved glazing opening onto the terrace and the sea.","Lưu cho khách xem":"Save for viewers","Đặt góc nhìn đầu":"Set start view","Đã đặt góc nhìn đầu cho điểm này. Bấm Lưu cho khách xem để áp dụng.":"Start view set for this point. Press Save for viewers to apply.","Đã lưu. Khách mở link sẽ thấy đúng như bây giờ.":"Saved. Viewers will see it exactly like this.","Điểm trên tường: đã chuyển sang Trên tường. Bấm chân tường ngay dưới vật trước, rồi bấm 2 điểm trên vật.":"Wall point: switched to On wall. Tap the wall base right below the object first, then two points on the object.","Đổi vật liệu":"Change material","Điểm này nằm trên tường (tranh, TV, cửa...). Chọn Trên tường: bấm 1 điểm chân tường ngay dưới vật, rồi bấm 2 điểm trên vật.":"This point is on a wall (picture, TV, door...). Choose On wall: tap the wall base right below the object, then two points on the object.","Bấm điểm đầu trên sàn, gần hơn một chút.":"Tap the first point on the floor, a bit closer.","Hai điểm gần như thẳng hàng với máy ảnh, nên coi như tường nhìn thẳng. Giờ bấm 2 điểm trên tường.":"The two points line up with the camera, so the wall is assumed to face you. Now tap two points on the wall.","Tự động":"Auto","Trên trần":"On ceiling","Bấm điểm đầu trên sàn (chân vật) hoặc trên trần.":"Tap the first point on the floor (object base) or ceiling.","Điểm này không nằm trên sàn hay trần. Đo trên mặt tường thì chọn Trên tường.":"This point is not on the floor or ceiling. For wall surfaces choose On wall.","Bấm điểm thứ hai. Bấm thẳng phía trên điểm đầu sẽ đo chiều cao, bấm chỗ khác trên sàn sẽ đo khoảng cách.":"Tap the second point: straight above the first measures height; elsewhere on the floor measures distance.","Bấm điểm đầu trên sàn. Điểm thứ hai: bấm chỗ khác trên sàn để đo khoảng cách, hoặc bấm thẳng phía trên để đo chiều cao.":"Tap a first point on the floor. Then tap elsewhere on the floor for distance, or straight above for height.","Điểm này không nằm trên sàn hay trần. Đo cạnh đứng hoặc trên tường thì chọn Trên tường hoặc Chiều cao.":"This point is not on the floor or ceiling. For vertical edges or walls use On wall or Height.","Sofa 3 chỗ":"3-seat sofa","Xem sản phẩm":"View product","Vật liệu":"Material","Bản gốc":"Original","Bouclé be":"Beige bouclé","Da cognac":"Cognac leather","Nhung xanh":"Green velvet","Bấm hai điểm trên sàn hoặc trên trần.": "Tap two points on the floor or the ceiling.", "Bấm 2 điểm dọc mép tường (chân tường hoặc mép trần), rồi bấm 2 điểm trên tường để đo.": "Tap two points along the wall edge (floor or ceiling line), then two points on the wall.", "Bấm vào sàn hoặc trần, tránh đường chân trời.": "Tap the floor or ceiling, away from the horizon.", "Hai điểm phải cùng trên sàn hoặc cùng trên trần. Đo giữa sàn và trần thì dùng Chiều cao.": "Both points must be on the floor or both on the ceiling. For floor-to-ceiling use Height.", "Bấm đúng mép tường: chỗ tường gặp sàn hoặc gặp trần.": "Tap the wall edge: where the wall meets the floor or the ceiling.", "Bấm thêm 1 điểm dọc mép tường (chân tường hoặc mép trần), hoặc bấm luôn lên tường nếu đang nhìn thẳng vào tường.": "Tap one more point along the wall edge, or tap the wall directly if you face it head-on.", "Phòng": "Rooms", "Thước đo": "Measure", "Toàn màn hình": "Fullscreen", "Cách đo": "Method", "Trên sàn": "On floor", "Chiều cao": "Height", "Theo 3D": "3D", "Đơn vị": "Units", "Mét": "Metres", "Milimét": "Millimetres", "Tỉ lệ": "Scale", "Số đã đo": "Measurements", "Sao chép": "Copy", "Xoá hết": "Clear all", "Dữ liệu 3D": "3D data", "Tham quan 360° · đo kích thước thật": "360° tour · true-to-scale measuring", "Bắt đầu tham quan": "Start the tour", "Bấm hai điểm trên sàn.": "Tap two points on the floor.", "Bấm chân vật chạm sàn, rồi đỉnh ngay phía trên.": "Tap where the object meets the floor, then its top directly above.", "Bấm hai điểm bất kỳ trên khối 3D.": "Tap any two points on the 3D model.", "Chưa có số đo.": "No measurements yet.", "Phòng khách": "Living room", "Phòng khách · góc sofa": "Living room · sofa corner", "Phòng khách · cửa kính": "Living room · glass doors", "Bếp mở": "Open kitchen", "Bàn ăn": "Dining", "Bấm vào sàn, bên dưới đường chân trời.": "Tap the floor, below the horizon.", "Không mở được toàn màn hình ở đây.": "Fullscreen is not available here.", "Trình duyệt không cho sao chép.": "The browser blocked copying.", "Đang tải ảnh…": "Loading image…", "Đang tải…": "Loading…", "Xoá": "Delete", "Đóng": "Close", "Chưa lưu được ảnh.": "The image was not saved.", "Máy ảnh cao (m)": "Camera height (m)", "Hiệu chỉnh bằng vật chuẩn": "Calibrate with a standard object", "Số thật của đoạn vừa đo (m)": "True length of last segment (m)", "Áp dụng": "Apply", "Chụp ảnh": "Snapshot", "Tải ảnh": "Download", "Đóng": "Close", "Chưa lưu được ảnh.": "The image was not saved.", "Chuột phải vào ảnh → Lưu ảnh. Trên điện thoại: nhấn giữ ảnh → Lưu.": "Right-click the image → Save image. On a phone: press and hold → Save.", "Trên tường": "On wall", "Bấm 2 điểm dọc chân tường (chỗ tường gặp sàn), rồi bấm 2 điểm trên tường để đo.": "Tap two points along the base of the wall, then two points on the wall to measure.", "Bấm đúng chân tường, chỗ tường gặp sàn.": "Tap exactly where the wall meets the floor.", "Đã nhận mặt tường. Giờ bấm 2 điểm trên tường.": "Wall set. Now tap two points on the wall.", "Bấm thêm 1 điểm dọc chân tường, hoặc bấm luôn lên tường nếu đang nhìn thẳng vào tường.": "Tap one more point along the wall base, or tap the wall directly if you face it head-on.", "Đã nhận mặt tường (coi như tường nhìn thẳng). Bấm điểm thứ hai.": "Wall set (assumed facing you). Tap the second point.", "Mặt bằng": "Floor plan", "Vị trí điểm": "Viewpoints", "Sao chép cấu hình": "Copy setup", "Đã sao chép cấu hình.": "Setup copied.", "Esc hoặc chuột phải: huỷ đoạn đang đo. Đóng bảng này: thoát thước đo.": "Esc or right-click: cancel the current segment. Close this panel: exit measuring.", "Đoạn": "Segment", "Giờ bấm đỉnh của vật, nét đo luôn thẳng đứng.": "Now tap the top of the object; the line stays vertical.", "Giờ bấm điểm thứ hai.": "Now tap the second point.", "Điểm đầu phải ở chỗ chân vật chạm sàn. Muốn đo trên tường, chọn chế độ Trên tường.": "The first point must be where the object meets the floor. To measure on a wall, choose On wall.", "Mở file .glb, camera, ảnh": "Open .glb, cameras, images","Bấm 2 điểm bất kỳ: sàn, tường, đồ vật. Bấm thẳng phía trên điểm đầu để đo chiều cao. Bấm đúp vào đồ vật để xem cả kích thước.":"Tap any two points: floor, wall or furniture. Tap straight above the first point for height. Double-tap an object for its full size.","Điểm đầu chưa nằm trên sàn nên số đo bị chạm trần. Vật treo trên tường thì chọn Trên tường, hoặc mở file .glb để đo Theo 3D.":"The first point is not on the floor, so the height hits the ceiling. For wall-mounted items use On wall, or open the .glb to measure in 3D."};let lang='vi';const T=t=>lang=='en'?(D[t]||t):t;
-const orig=new WeakMap();function applyLang(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode.closest('script,#list,#room,#rooms,#lab,#hint'))continue;const k=n.nodeValue.trim();if(!k)continue;if(!orig.has(n))orig.set(n,k);const o=orig.get(n);n.nodeValue=n.nodeValue.replace(n.nodeValue.trim(),lang=='en'?(D[o]||o):o)}
- document.documentElement.lang=lang;$('b-lang').textContent=lang=='en'?'VI':'EN';$('room').textContent=T(scenes[cur].name);[...$('rooms').querySelectorAll('span')].forEach((x,i)=>x.textContent=T(scenes[i].name));$('note').textContent=T(notes[mode]);render()}
-$('b-lang').onclick=()=>{lang=lang=='en'?'vi':'en';try{localStorage.setItem('t360lang',lang)}catch(_){};applyLang()};
-try{if(localStorage.getItem('t360lang')=='en'){lang='en'}}catch(_){}
-$('rot').oninput=e=>{const sc=scenes[cur];sc.rot=+e.target.value*Math.PI/180;sph.rotation.y=sc.rot;saveCfg()};
-$('cfg').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({scenes:scenes.map(s=>({name:s.name,pp:s.pp,rot_deg:Math.round(s.rot*180/Math.PI)})),hso:HSO}));hint('Đã sao chép cấu hình.')}catch(_){hint('Trình duyệt không cho sao chép.')}};
-$('b-map').onclick=()=>{const off=$('map').classList.toggle('off');$('b-map').classList.toggle('on',!off)};
-$('b-shot').onclick=()=>{R.clear();R.render(pano,cam);let u;try{u=cv.toDataURL('image/jpeg',.92)}catch(_){hint('Không chụp được ảnh.');return}$('shotimg').src=u;$('shot').classList.add('open')};
-let DL=null;(async()=>{try{if(window.claude&&claude.use)DL=await claude.use('downloads')}catch(_){}})();
-$('shotdl').onclick=async()=>{const u=$('shotimg').src;const name='tour-360-'+(cur+1)+'-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.jpg';
- const b=await (await fetch(u)).blob();
- if(DL){try{await DL.save({filename:name,data:new Blob([b],{type:'image/jpeg'})});hint('Đã tải ảnh.');return}catch(e){hint('Chưa tải được: '+((e&&(e.code||e.message))||'bị từ chối')+'. Chuột phải vào ảnh → Lưu ảnh.');return}}
- try{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();hint('Nếu ảnh chưa tải về, chuột phải vào ảnh → Lưu ảnh.')}catch(_){hint('Chuột phải vào ảnh → Lưu ảnh.')}};
-$('shotx').onclick=()=>$('shot').classList.remove('open');
-const adm=()=>{drawMap();const on=location.hash=='#hieu-chinh';$('scale').hidden=!on;$('tools').hidden=!on};adm();addEventListener('hashchange',adm);
-render();load(0);frame();if(lang=='en')applyLang();
-
-// ===== features: autoplay, info+contact, gyro =====
-const TXT=[['Không gian sống','Trần cao · vách kính cong · nhìn ra biển'],['Góc sofa','Tiếp khách bên ánh sáng tự nhiên'],['Bên vách kính','Mở trọn ra ban công và vịnh'],['Bếp mở','Đảo bếp đá tự nhiên · ghế bar gỗ'],['Bàn ăn','Bữa tối hướng biển']];
-const TXT_EN=[['Living space','High ceilings · curved glazing · sea views'],['Sofa corner','Hosting in natural light'],['By the glass','Opening onto the terrace and bay'],['Open kitchen','Natural stone island · timber bar stools'],['Dining','Dinner facing the sea']];
-let auto=null;
-function showCap(i){const t=(lang=='en'?TXT_EN:TXT)[i]||[T(scenes[i].name),''];$('capt').textContent=t[0];$('caps').textContent=t[1];$('cap').classList.add('on');clearTimeout(showCap.t);showCap.t=setTimeout(()=>$('cap').classList.remove('on'),5200)}
-function stopAuto(){if(!auto)return;cancelAnimationFrame(auto.raf);clearTimeout(auto.to);auto=null;$('b-play').classList.remove('on');$('autobar').style.width='0';$('cap').classList.remove('on')}
-function startAuto(){if(!started)$('go').click();stopAuto();$('info').classList.remove('on');pan.classList.remove('open');$('b-meas').classList.remove('on');auto={i:cur};$('b-play').classList.add('on');stepAuto(true)}
-function stepAuto(firstRun){if(!auto)return;const i=auto.i;const run=()=>{if(!auto)return;showCap(i);const y0=yaw,dur=10000,t0=performance.now();pitch=-0.08;
-  const tick=now=>{if(!auto)return;const k=Math.min(1,(now-t0)/dur);yaw=y0-k*1.2;$('autobar').style.width=((auto.done||0)+k)/scenes.length*100+'%';if(k<1)auto.raf=requestAnimationFrame(tick);else{auto.done=(auto.done||0)+1;auto.i=(i+1)%scenes.length;if(auto.done>=scenes.length){auto.done=0}load(auto.i);auto.to=setTimeout(()=>stepAuto(),900)}};auto.raf=requestAnimationFrame(tick)};
- if(firstRun&&i!=cur){load(i);auto.to=setTimeout(run,900)}else run()}
-$('b-play').onclick=()=>auto?stopAuto():startAuto();
-cv.addEventListener('pointerdown',()=>stopAuto());addEventListener('keydown',e=>{if(e.key!='Shift')stopAuto()});
-// info card
-const INFO={};document.querySelectorAll('#info [data-e]').forEach(el=>INFO[el.dataset.e]=el.textContent);INFO.book='';INFO.phone='';
-function paintInfo(){document.querySelectorAll('#info [data-e]').forEach(el=>{const v=INFO[el.dataset.e];if(typeof v=='string'&&document.activeElement!==el)el.textContent=v});
- const ph=(INFO.phone||'').replace(/[^\d+]/g,''),bk=INFO.book||'';
- const set=(id,href)=>{const a=$(id);if(href){a.href=href;a.style.display=''}else{a.removeAttribute('href');a.style.display=ADM?'':'none'}};
- set('c-book',/^https:\/\//.test(bk)?bk:(/^[^@\s]+@[^@\s]+$/.test(bk)?'mailto:'+bk+'?subject='+encodeURIComponent('Đặt lịch xem '+(INFO.title||'')):'' ));
- set('c-call',ph?'tel:'+ph:'');set('c-zalo',ph?'https://zalo.me/'+ph.replace(/^\+84/,'0'):'');set('c-wa',ph?'https://wa.me/'+ph.replace(/^\+/,''):'');
- if(!ph&&!bk&&!ADM)$('c-book').style.display='none';if(typeof paintLead=='function')try{paintLead()}catch(_){}}
-function editInfo(){if(!ADM)return;$('info').classList.add('edit');document.querySelectorAll('#info [data-e]').forEach(el=>{el.contentEditable='true';el.oninput=()=>{INFO[el.dataset.e]=el.textContent.trim()}});
- $('i-book').value=INFO.book;$('i-phone').value=INFO.phone;$('i-book').oninput=()=>{INFO.book=$('i-book').value.trim();paintInfo()};$('i-phone').oninput=()=>{INFO.phone=$('i-phone').value.trim();paintInfo()}}
-$('b-info').onclick=()=>{stopAuto();const on=!$('info').classList.contains('on');$('info').classList.toggle('on',on);$('b-info').classList.toggle('on',on);if(on){paintInfo();editInfo()}};
-$('infox').onclick=()=>{$('info').classList.remove('on');$('b-info').classList.remove('on')};
-paintInfo();
-// gyro (phones)
-let gyro=false,g0=null;const hasGyro='DeviceOrientationEvent' in window&&matchMedia('(pointer:coarse)').matches;if(hasGyro)$('b-gyro').hidden=false;
-function onOri(e){if(!gyro||e.alpha==null)return;if(!g0)g0={a:e.alpha,y:yaw};const o=(screen.orientation&&screen.orientation.angle)||0;yaw=g0.y+(e.alpha-g0.a)*Math.PI/180;const b=o?(o==90?-e.gamma:e.gamma):e.beta;pitch=Math.max(-1.4,Math.min(1.4,(b-90)*Math.PI/180*(o?-1:1)))}
-$('b-gyro').onclick=async()=>{try{if(!gyro&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission();if(r!='granted')return}}catch(_){}gyro=!gyro;g0=null;$('b-gyro').classList.toggle('on',gyro);if(gyro)addEventListener('deviceorientation',onOri);else removeEventListener('deviceorientation',onOri)};
-
-// lead form: builds a message to the sales contact (works for every viewer)
-function leadText(){return 'Xin chào, tôi muốn xem '+(INFO.title||'căn hộ')+'.\nHọ tên: '+$('l-name').value.trim()+'\nĐiện thoại: '+$('l-phone').value.trim()+'\n'+$('l-msg').value.trim()}
-function paintLead(){const ph=(INFO.phone||'').replace(/[^\d+]/g,''),bk=INFO.book||'',em=/^[^@\s]+@[^@\s]+$/.test(bk)?bk:'';const t=encodeURIComponent(leadText());
- const z=$('l-zalo'),w=$('l-wa'),m=$('l-mail');z.style.display=ph?'':'none';w.style.display=ph?'':'none';m.style.display=em?'':'none';
- if(ph){z.href='https://zalo.me/'+ph.replace(/^\+84/,'0');w.href='https://wa.me/'+ph.replace(/^\+/,'')+'?text='+t}if(em)m.href='mailto:'+em+'?subject='+encodeURIComponent('Đặt lịch xem '+(INFO.title||''))+'&body='+t;
- $('c-lead').style.display=(ph||em||ADM)?'':'none'}
-$('c-lead').onclick=()=>{$('lead').classList.toggle('on');paintLead()};['l-name','l-phone','l-msg'].forEach(id=>$(id).oninput=paintLead);
-$('l-zalo').addEventListener('click',()=>{try{navigator.clipboard.writeText(leadText());hint('Đã chép lời nhắn, dán vào khung chat Zalo.')}catch(_){}});
-// ambient music, generated live (no licence needed)
-let AC=null,mus=null;
-function startMusic(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();const ac=AC,out=ac.createGain();out.gain.value=0;out.connect(ac.destination);out.gain.linearRampToValueAtTime(.16,ac.currentTime+3);
- const rv=ac.createConvolver(),len=ac.sampleRate*3,buf=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5)}rv.buffer=buf;const wet=ac.createGain();wet.gain.value=.7;rv.connect(wet);wet.connect(out);
- const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;lp.connect(out);lp.connect(rv);
- const chords=[[57,64,69,72,76],[53,60,65,69,72],[60,67,72,76,79],[55,62,67,71,74]];let k=0,alive=true;
- const play=()=>{if(!alive)return;const t=ac.currentTime;chords[k%4].forEach((n,j)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=j<2?'sine':'triangle';o.frequency.value=440*Math.pow(2,(n-69)/12);o.detune.value=(Math.random()-.5)*8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(j<2?.09:.035,t+2.2);g.gain.linearRampToValueAtTime(0,t+8.5);o.connect(g);g.connect(lp);o.start(t);o.stop(t+9)});
-  if(Math.random()<.8){const o=ac.createOscillator(),g=ac.createGain(),tt=t+1+Math.random()*4;o.type='sine';o.frequency.value=440*Math.pow(2,(chords[k%4][2+Math.floor(Math.random()*3)]+12-69)/12);g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.05,tt+.02);g.gain.exponentialRampToValueAtTime(.0001,tt+3);o.connect(g);g.connect(lp);o.start(tt);o.stop(tt+3.2)}
-  k++;mus.to=setTimeout(play,7000)};
- mus={out,stop(){alive=false;clearTimeout(mus.to);out.gain.cancelScheduledValues(ac.currentTime);out.gain.setValueAtTime(out.gain.value,ac.currentTime);out.gain.linearRampToValueAtTime(0,ac.currentTime+1.2)}};play()}
-{const bm=$('b-music');bm.style.display='none';const au=new Audio('music.mp3');au.loop=true;au.volume=.35;au.addEventListener('canplay',()=>bm.style.display='',{once:true});au.load();bm.onclick=()=>{if(!au.paused){au.pause();bm.classList.remove('on')}else{au.play();bm.classList.add('on')}};}
-// shared setup saved by the owner (db)
-let DB=null;
-function applyCfg(c){if(!c)return;if(c.hso&&typeof c.hso=='object')HSO=JSON.parse(JSON.stringify(c.hso));
- if(Array.isArray(c.scenes))c.scenes.forEach((x,i)=>{if(scenes[i]&&x&&Array.isArray(x.pp)&&typeof x.rot_deg=='number'){scenes[i].pp=x.pp;scenes[i].rot=x.rot_deg*Math.PI/180}if(scenes[i]&&x&&Array.isArray(x.view)&&x.view.every(n=>typeof n=='number'))scenes[i].view=x.view});
- if(c.info&&typeof c.info=='object')Object.keys(c.info).forEach(k=>{if(typeof c.info[k]=='string')INFO[k]=c.info[k]});paintInfo();if(c.pins&&typeof c.pins=='object')Object.keys(c.pins).forEach(k=>{(PINS[k]||[]).forEach((o,j)=>{const v=(c.pins[k]||[])[j];if(v){['name','desc','link'].forEach(f=>{if(typeof v[f]=='string')o[f]=v[f]})}})});
- const sc=scenes[cur];if(sc.pp)sph.rotation.y=sc.rot;drawMap();buildPins()}
-(async()=>{try{if(!window.claude||!claude.use){const r=await fetch('cfg.json?v='+Date.now(),{cache:'no-store'});if(r.ok)applyCfg(await r.json());return}DB=await claude.use('db');if(!DB)return;const sn=await DB.doc('cfg/tour').get();if(sn.exists)applyCfg(sn.data())}catch(_){}})();
-$('viewset').onclick=()=>{const s=scenes[cur];s.view=[+yaw.toFixed(4),+pitch.toFixed(4),Math.round(fov)];hint('Đã đặt góc nhìn đầu cho điểm này. Bấm Lưu cho khách xem để áp dụng.')};
-$('cfgsave').onclick=async()=>{if(!DB){hint('Chưa lưu được: trang chưa kết nối kho dữ liệu.');return}
- const pins={};Object.keys(PINS).forEach(k=>pins[k]=PINS[k].map(o=>({name:o.name,desc:o.desc,link:o.link})));
- try{await DB.doc('cfg/tour').set({hso:HSO,scenes:scenes.map(s=>({pp:s.pp,rot_deg:Math.round(s.rot*180/Math.PI),view:s.view||null})),pins,info:INFO,at:Date.now()});hint('Đã lưu. Khách mở link sẽ thấy đúng như bây giờ.')}catch(e){hint('Chưa lưu được: '+(e&&e.message||'lỗi'))}};
-
-}
+const D={"Tour hoàn chỉnh · đo":"Full tour · measuring","Tour hoàn chỉnh":"Full tour","Tour dự án":"Project tour","Mười điểm nhìn của dự án bên vịnh Eden Island: toàn cảnh từ trên cao, hồ bơi, nhà hàng sân thượng và từng loại căn hộ.":"Ten viewpoints across the project by the Eden Island lagoon: aerial views, the pool, the rooftop restaurant and each residence type.","10 điểm nhìn":"10 viewpoints","Đủ 10 điểm nhìn theo hồ sơ, thêm phòng ngủ căn 1B, căn 2A và ảnh hiện trạng. Bấm vào ảnh để xoay 360.":"Open any viewpoint with a 360 image. The others are in production.","Mặt bằng căn hộ":"Residence floor plans","Bản vẽ thiết kế (DD, REV A). Bấm vào bản vẽ để phóng to.":"Design development drawings (REV A). Click a plan to enlarge.","Bảng loại căn":"Residence types","Số căn mỗi loại, đọc từ bảng Room Matrix trong hồ sơ DD. Loại 3A và 3B chiếm phần lớn dự án.":"Units by type and floor, from the Room Matrix in the DD set.","Loại":"Type","Phòng ngủ":"Bedrooms","Tầng trệt đến 4":"Ground to 4th","Tầng 5":"5th floor","Tổng":"Total","Hồ sơ DD không ghi diện tích (m²) của từng căn. Khi có bảng diện tích từ chủ đầu tư, sẽ bổ sung vào đây.":"Unit areas (m²) are not stated in the DD set and will be added once the developer's schedule is available.","Ảnh drone hiện trạng chụp 03/2024":"Drone site photos taken 03/2024","Đóng":"Close","Đặt lịch xem nhà":"Book your visit","Yêu cầu gọi lại":"Request a call","Tour 360 có đo":"360 tour with measuring","Xem 360":"View in 360","Thêm":"Extra","Các điểm nhìn 360":"360 viewpoints","Đủ 10 điểm nhìn theo hồ sơ, thêm phòng ngủ căn 1B, căn 2A và ảnh hiện trạng. Bấm vào ảnh để xoay 360.":"All 10 viewpoints of the brief, plus the 1B bedroom, residence 2A and site photos. Click an image to look around in 360.","Ảnh 360 render, 06/2024":"360 renders, 06/2024","Số căn mỗi loại, đọc từ bảng Room Matrix trong hồ sơ DD. Loại 3A và 3B chiếm phần lớn dự án.":"Units per type, from the Room Matrix in the DD set. Types 3A and 3B make up most of the project.","Sống bên vịnh Eden Island":"Living on the Eden Island lagoon","Mười điểm nhìn của dự án: toàn cảnh từ trên cao, hồ bơi, nhà hàng sân thượng và từng loại căn hộ.":"Ten viewpoints across the project: aerial views, the pool, the rooftop restaurant and each residence type.","căn hộ":"residences","loại căn":"types","tầng":"floors","phòng ngủ":"bed","Điểm":"View","Có tour 360":"360 tour","Ảnh drone hiện trạng":"Drone site 360","Đang dựng":"In production","Tầng trệt":"Ground floor","Tầng 5":"5th floor","Tổng mặt bằng":"Floor layouts"};
+let lang='en';const T=t=>lang=='en'?(D[t]||t):t;
+const C=[["01","Toàn cảnh phía sau, hướng vịnh và Eden Island","Rear aerial towards the lagoon and Eden Island","d","du-an/v01.jpg"],
+["02","Toàn cảnh mặt tiền, hướng núi","Façade aerial towards the mountains","d","du-an/v02.jpg"],
+["03","Hồ bơi tràn bờ, hướng vịnh","Infinity pool towards the lagoon","d","du-an/v03.jpg"],
+["04","Nhà hàng sân thượng","Rooftop restaurant terrace","d","du-an/v04.jpg"],
+["05","Penthouse 4B · phòng khách, đo kích thước","Penthouse 4B · living room, with measuring","ok","tour.html","du-an/p0_t.jpg"],
+["06","Penthouse 4B · phòng ngủ chính","Penthouse 4B · master bedroom","d","du-an/v06.jpg"],
+["07","Căn 1B · sân hiên","Residence 1B · terrace","d","du-an/v07.jpg"],
+["08","Căn 1A · phòng khách, ăn, bếp","Residence 1A · living, dining, kitchen","d","du-an/v08.jpg"],
+["09","Căn 1A · phòng ngủ chính","Residence 1A · master bedroom","d","du-an/v09a.jpg"],
+["10","Sân vườn tầng trệt","Ground floor garden","d","du-an/v10.jpg"],
+["09","Căn 1B · phòng ngủ chính","Residence 1B · master bedroom","d","du-an/v09b.jpg"],
+["+","Căn 2A · phòng khách tầng trệt","Residence 2A · ground floor living","d","du-an/v2a.jpg"],
+["+","Hiện trạng công trường từ drone, 03/2024","Drone site photo, 03/2024","d","du-an/drone_01.jpg"],
+["+","Hiện trạng công trường, góc thấp, 03/2024","Drone site photo, low angle, 03/2024","d","du-an/drone_02.jpg"]];
+const P=[["Tổng mặt bằng","tang_tret"],["Tầng 5","tang_5"],["1A · 1B","mb_1A-1B"],["2A · 2B","mb_2A-2B"],["3A · 3B","mb_3A-3B"],["4A","mb_4A"],["4B","mb_4B"],["5A","mb_5A"],["5B","mb_5B"],["6A","mb_6A"],["6B","mb_6B"]];
+const M=[["1A",2,5,"",5],["1B",2,5,"",5],["2A",1,5,"",5],["2B",1,5,"",5],["3A",2,20,1,21],["3B",2,20,1,21],["4A",3,"",1,1],["4B",3,"",1,1],["5A",3,"",1,1],["5B",3,"",1,1],["6A",3,"",1,1],["6B",3,"",1,1]];
+let pi=0;const $=id=>document.getElementById(id);
+function paint(){document.querySelectorAll('[data-t]').forEach(e=>{e.dataset.v=e.dataset.v||e.textContent;e.textContent=T(e.dataset.v)});
+$('cams').innerHTML=C.map((c,i)=>{const st=c[3]=='ok'?'ok':c[3]=='d'?'tmp':'';const th=c[3]=='ok'?c[5]:c[3]=='d'?c[4].replace('.jpg','_t.jpg'):(c[5]||'');
+return `<button class="cam ${st?'':'soon'}" data-i="${i}"><div class="im" style="${th?`background-image:url(${th})`:''}"><span class="n">${c[0]=='+'?T('Thêm'):T('Điểm')+' '+(+c[0])}</span>${st?`<span class="ft">✓ ${T(st=='ok'?'Tour hoàn chỉnh · đo':'Tour hoàn chỉnh')}</span>`:''}</div><div class="tx"><h3>${lang=='en'?c[2]:c[1]}</h3><span class="tag ${st} go">${st?'<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="12"/><path d="M10 13h7M14 9.5l3.5 3.5-3.5 3.5"/></svg>':''}${T(st=='ok'?'Tour 360 có đo':'Xem 360')}</span></div></button>`}).join('');
+$('tabs').innerHTML=P.map((p,i)=>`<button class="${i==pi?'on':''}" data-i="${i}">${T(p[0])}</button>`).join('');$('pimg').src='du-an/'+P[pi][1]+'.jpg';
+$('mx').innerHTML=M.map(m=>`<div class="row"><b>${m[0]}</b><div class="bar"><i style="width:${Math.max(18,m[4]/21*100)}%">${m[1]} ${T('phòng ngủ')}</i></div><span class="c">${m[4]}</span></div>`).join('');
+$('lang').textContent=lang=='vi'?'EN':'VI';document.documentElement.lang=lang}
+$('lang').onclick=()=>{lang=lang=='vi'?'en':'vi';paint()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){pi=+b.dataset.i;paint()}};
+$('pimg').onclick=()=>{$('zm').querySelector('img').src=$('pimg').src;$('zm').classList.add('on')};$('zm').onclick=()=>$('zm').classList.remove('on');
+let R,S,K,mesh,yaw=0,pit=0,fov=75,run=false;
+function pv(c){if(!R){R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));$('pv').prepend(R.domElement);S=new THREE.Scene();K=new THREE.PerspectiveCamera(75,1,.1,100);
+const g=new THREE.SphereGeometry(50,64,32);g.scale(-1,1,1);mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial());S.add(mesh);
+let d=null;const cv=R.domElement;cv.onpointerdown=e=>{d=[e.clientX,e.clientY,yaw,pit];cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!d)return;const k=fov/innerHeight*Math.PI/180;yaw=d[2]+(e.clientX-d[0])*k;pit=Math.max(-0.7,Math.min(1.2,d[3]+(e.clientY-d[1])*k))};cv.onpointerup=()=>d=null;
+cv.onwheel=e=>{fov=Math.max(35,Math.min(90,fov+e.deltaY*.04))};}
+new THREE.TextureLoader().load(c[4],t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=8;mesh.material.map=t;mesh.material.needsUpdate=true});R.outputEncoding=THREE.sRGBEncoding;
+yaw=c[5]||0;pit=0;fov=75;$('pvt').innerHTML=`${lang=='en'?c[2]:c[1]}<small>${c[0]=='+'?'':T('Điểm')+' '+(+c[0])}</small>`;$('pv').classList.add('on');run=true;loop()}
+function loop(){if(!run)return;R.setSize(innerWidth,innerHeight,false);K.aspect=innerWidth/innerHeight;K.fov=fov;K.updateProjectionMatrix();
+if(!loop.d)yaw+=.0006;K.lookAt(Math.sin(yaw)*Math.cos(pit),Math.sin(pit),-Math.cos(yaw)*Math.cos(pit));R.render(S,K);requestAnimationFrame(loop)}
+$('pvx').onclick=()=>{run=false;$('pv').classList.remove('on')};
+$('cams').onclick=e=>{const el=e.target.closest('.cam');if(!el)return;const c=C[+el.dataset.i];if(c[3]=='ok')location.href=c[4];else if(c[3]=='d'){const f=c[4].split('/').pop().replace('.jpg','');location.href='tour.html#s='+f}};
+paint();
 </script></body></html>
